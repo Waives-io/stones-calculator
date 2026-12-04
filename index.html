@@ -653,6 +653,18 @@ body.intro-mode nav.bar{display:none!important}
 .library-caret{font-size:20px;color:var(--green-dark);line-height:1}
 .library-card>.padbox{padding:7px 4px 15px}
 
+
+/* The task library mirrors the dashboard multiselect without adding its choices
+   to the actual calculation. It uses the same raised surfaces and native Heebo. */
+.library-head{display:flex;align-items:center;gap:9px}
+.library-head .library-toggle{margin-top:0;flex:1;min-width:0}
+.library-head .info-trigger{flex:none}
+.library-toggle{border-radius:20px}
+.library-panel{margin-top:10px}
+.library-options{max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+.library-option{min-height:43px}
+.library-reset{margin-top:11px;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -1150,6 +1162,7 @@ function compute(s){
    ============================================================ */
 const LS_KEY = 'waives.stones.v1';
 const LIB_KEY = 'waives.stones.lib';
+const LIB_POOL_KEY = 'waives.stones.libPool'; // All suggestions, including unchecked options.
 const CLOUD_KEY = 'waives.stones.cloud';
 
 /* The saved mapping. A link is a snapshot — good for one hand-off, useless once
@@ -1350,7 +1363,10 @@ function save(){
   if(cloud.code) schedulePush();
 }
 function saveLib(){
-  try{ localStorage.setItem(LIB_KEY, JSON.stringify(lib)); }catch(e){}
+  try{
+    localStorage.setItem(LIB_KEY, JSON.stringify(lib));
+    localStorage.setItem(LIB_POOL_KEY, JSON.stringify(libPool));
+  }catch(e){}
 }
 function loadLocal(){
   try{
@@ -1365,6 +1381,20 @@ function loadLib(){
     if(!raw) return defaultLib();
     return sanitizeLib(JSON.parse(raw)) || defaultLib();
   }catch(e){ return defaultLib(); }
+}
+/* Read legacy saved libraries without losing existing custom names or previously
+   unchecked choices. The old LIB_KEY continues to hold the selected items. */
+function loadLibPool(){
+  let previous=[];
+  try{
+    const raw=localStorage.getItem(LIB_POOL_KEY);
+    if(raw) previous=sanitizeLib(JSON.parse(raw)) || [];
+  }catch(e){}
+  const all=[];
+  lib.concat(defaultLib(), previous).forEach(item=>{
+    if(all.length<LIMITS.lib && !all.some(x=>x.name===item.name))all.push(item);
+  });
+  return all;
 }
 function hashParts(){
   const h = location.hash || '';
@@ -1389,6 +1419,7 @@ async function shareUrl(){
    ============================================================ */
 let state = emptyState();
 let lib = [];
+let libPool = []; // Separate choice catalog; lib contains only the checked suggestions.
 let ui = { screen:'list', editId:null, draft:null, menuOpen:false, collapsed:{}, toTop:false,
            open:null, dashOpen:{}, introDismissed:false, dreamOpen:false, libOpen:false, infoReturnFocus:null };
 let undoSnapshot = null, undoTimer = null, snackTimer = null;
@@ -1644,99 +1675,124 @@ function renderList(res){
    box is shown inside "חדש" and inside "הגדרות", so there is one list, not two.
    No hours and no people live here on purpose: a ready-made duration would be a
    guess dressed up as data, and every business runs these tasks differently. */
+/* Same compact, scrollable checkbox list as "what becomes possible".
+   "Checked" here means available as a suggestion under New, not a task
+   already added to the monthly calculation. */
 function libCard(redraw){
   const card=el('div','card library-card');
   const head=el('div','cardhead library-head');
-  const toggle=el('button','library-toggle');
+  const toggle=el('button','dreambar dream-toggle library-toggle');
   toggle.type='button';
+  toggle.id='btnLibrary';
   toggle.setAttribute('aria-expanded',ui.libOpen?'true':'false');
-  toggle.appendChild(el('span',null,'משימות מוצעות'));
-  toggle.appendChild(el('span','library-caret',ui.libOpen?'⌃':'⌄'));
+  toggle.setAttribute('aria-controls','libraryOptions');
+  toggle.appendChild(el('span','k','משימות מוצעות'));
+  toggle.appendChild(el('b','dream-current library-current',lib.length+' מתוך '+libPool.length+' מסומנות'));
+  toggle.appendChild(el('span','dream-caret',ui.libOpen?'⌃':'⌄'));
   toggle.addEventListener('click',()=>{ui.libOpen=!ui.libOpen;redraw();});
   head.appendChild(toggle);
-  head.appendChild(infoButton('רשימת משימות מוכנות',
-   'זו ספרייה של הצעות לשמות משימות בלבד. אפשר לבחור מהן בחלון ״חדש״, להוסיף הצעות ולמחוק. משימות שכבר שמרתם לא יימחקו אם תשנו את הספרייה.'));
+  head.appendChild(infoButton('ספריית משימות מוצעות', [
+    'כל המשימות מסומנות כברירת מחדל. הסירו סימון ממשימות שאינכם רוצים לראות כהצעות בעת הוספת משימה חדשה.',
+    'הסרת סימון לא מוחקת משימה שכבר נוספה לחישוב. אפשר גם להוסיף הצעות משלכם.'
+  ]));
   card.appendChild(head);
   if(ui.libOpen)card.appendChild(libBox(redraw));
   return card;
 }
 function libBox(redraw){
-  const box = el('div','padbox');
-  if(!lib.length){
-    /* An empty suggestion list needs no permanent explanatory paragraph. */
-  }else{
-    const chips = el('div','chips');
-    lib.forEach(item => {
-      const pair = el('span','readychip');
-      const face = el('span','chip');
-      face.appendChild(iconSvg(item.icon));
-      face.appendChild(el('bdi', null, item.name));
-      const del = el('button','chipx','✕');
-      del.type = 'button';
-      del.setAttribute('aria-label','הסרת ' + item.name + ' מההצעות');
-      const drop = () => {
-        const k = lib.indexOf(item);
-        if(k !== -1){ lib.splice(k,1); saveLib(); redraw(); toast('ההצעה הוסרה'); }
-      };
-      del.addEventListener('click', () => {
-        const used = tasksNamed(item.name);
-        /* Removing a suggestion is not the same as removing the work. If she has
-           already mapped this task — with its minutes, its people, its share — that
-           mapping is hers, and a press on an ✕ in a suggestion list must not take it. */
-        if(!used) return drop();
-        askConfirm({
-          title:'ההצעה הזו בשימוש',
-          lines:[
-            '"' + item.name + '" כבר רשומה אצלכם ברשימה ' +
-              countWord(used, 'כמשימה אחת', 'פעמים') + '.',
-            'ההסרה כאן מורידה רק את ההצעה מהרשימה הנפתחת של "חדש". ' +
-              'המשימות שכבר מיפיתם נשארות ברשימה בדיוק כפי שהן, עם הזמנים והשיוך שלהן.',
-            'רוצים להוריד גם את המשימה עצמה? מוחקים אותה במסך הרשימה, שם רואים מה נגרע מהסיכום.'
-          ],
-          yes:'הסרה מההצעות',
-          onYes:drop
-        });
-      });
-      pair.appendChild(face);
-      pair.appendChild(del);
-      chips.appendChild(pair);
+  const panel=el('div','dream-panel library-panel');
+  panel.id='libraryOptions';
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label','בחירת משימות מוצעות');
+  const options=el('div','dream-options library-options');
+  const syncTitle=()=>{
+    const label=$('btnLibrary');
+    if(label)label.querySelector('.library-current').textContent=lib.length+' מתוך '+libPool.length+' מסומנות';
+  };
+  const choose=(entry,checked)=>{
+    const exists=lib.some(x=>x.name===entry.name);
+    if(checked && !exists){
+      if(lib.length>=LIMITS.lib){toast('אפשר לבחור עד '+LIMITS.lib+' משימות');return false;}
+      lib.push(entry);
+    }else if(!checked && exists){
+      lib=lib.filter(x=>x.name!==entry.name);
+    }
+    saveLib();
+    syncTitle();
+    return true;
+  };
+  libPool.forEach(item=>{
+    const row=el('div','dream-option library-option');
+    const label=el('label','dream-choice');
+    const check=document.createElement('input');
+    check.type='checkbox';
+    check.checked=lib.some(x=>x.name===item.name);
+    check.setAttribute('aria-label',item.name);
+    check.addEventListener('change',()=>{
+      if(!choose(item,check.checked))check.checked=!check.checked;
     });
-    box.appendChild(chips);
-  }
-  const row = el('div','unitrow');
-  const inp = document.createElement('input');
-  inp.type = 'text'; inp.className = 'field';
-  inp.placeholder = 'שם משימה להוספה לרשימה';
-  inp.maxLength = LIMITS.names;
-  inp.setAttribute('data-k','libadd');
-  inp.setAttribute('aria-label','שם משימה להוספה לרשימה המוכנה');
-  const go = el('button','btn sm','הוספה');
-  go.type = 'button';
-  go.style.flex = '0 0 auto';
-  const send = () => { if(addToLib(inp.value)){ inp.value = ''; redraw(); } };
-  go.addEventListener('click', send);
-  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); send(); } });
-  row.appendChild(inp);
-  row.appendChild(go);
-  box.appendChild(row);
-  const reset = el('button','inline-link','החזרת הרשימה המקורית');
-  reset.type = 'button'; reset.id = 'btnLibReset';
-  reset.addEventListener('click', () => askConfirm({
-    title:'להחזיר את ההצעות המקוריות?',
-    lines:['כל השמות שהוספתם לרשימה הזו יוחלפו בעשר ההצעות שהגיעו מראש.',
-           'המשימות שכבר מיפיתם ברשימה לא משתנות.'],
-    yes:'החזרה למקור',
-    onYes:() => { lib = defaultLib(); saveLib(); redraw(); toast('ההצעות חזרו למקור'); }
+    label.appendChild(check);
+    label.appendChild(el('span',null,item.name));
+    row.appendChild(label);
+    if(!LIB_DEFAULT.includes(item.name)){
+      const remove=el('button','dream-remove','✕');
+      remove.type='button';
+      remove.setAttribute('aria-label','הסרת ההצעה '+item.name);
+      remove.addEventListener('click',()=>{
+        libPool=libPool.filter(x=>x.name!==item.name);
+        lib=lib.filter(x=>x.name!==item.name);
+        saveLib(); redraw();
+      });
+      row.appendChild(remove);
+    }
+    options.appendChild(row);
+  });
+  panel.appendChild(options);
+  const row=el('div','dream-add-row');
+  const inp=document.createElement('input');
+  inp.type='text'; inp.className='field'; inp.id='fLibAdd';
+  inp.placeholder='הוסיפו משימה משלכם';
+  inp.maxLength=LIMITS.names;
+  inp.setAttribute('aria-label','הוספת משימה לרשימת ההצעות');
+  const add=el('button','btn sm','+ הוספה');
+  add.type='button'; add.id='btnLibAdd';
+  const send=()=>{
+    if(addToLib(inp.value)){
+      redraw();
+      const again=$('fLibAdd');
+      if(again)again.focus();
+    }
+  };
+  add.addEventListener('click',send);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
+  row.appendChild(inp); row.appendChild(add); panel.appendChild(row);
+  const reset=el('button','inline-link library-reset','החזרת כל ההצעות המקוריות');
+  reset.type='button'; reset.id='btnLibReset';
+  reset.addEventListener('click',()=>askConfirm({
+    title:'להחזיר את רשימת ההצעות?',
+    lines:['הרשימה תחזור לעשר המשימות המקוריות, וכולן יהיו מסומנות.',
+      'משימות שכבר נוספו לחישוב יישארו כפי שהן.'],
+    yes:'החזרת הרשימה',
+    onYes:()=>{
+      lib=defaultLib(); libPool=defaultLib(); saveLib(); redraw();
+      toast('כל ההצעות המקוריות מסומנות');
+    }
   }));
-  box.appendChild(reset);
-  return box;
+  panel.appendChild(reset);
+  return panel;
 }
 function addToLib(name){
-  const nm = String(name || '').trim().slice(0, LIMITS.names);
-  if(!nm) return false;
-  if(lib.some(x => x.name === nm)){ toast('השם כבר ברשימה'); return false; }
-  lib.unshift({name:nm, icon:iconFor(nm)});
-  if(lib.length > LIMITS.lib) lib.length = LIMITS.lib;
+  const nm=String(name||'').trim().slice(0,LIMITS.names);
+  if(!nm)return false;
+  if(lib.some(x=>x.name===nm)){toast('המשימה כבר מסומנת ברשימה');return false;}
+  let item=libPool.find(x=>x.name===nm);
+  if(!item){
+    if(libPool.length>=LIMITS.lib){toast('אפשר עד '+LIMITS.lib+' הצעות');return false;}
+    item={name:nm,icon:iconFor(nm)};
+    libPool.push(item);
+  }
+  if(lib.length>=LIMITS.lib){toast('אפשר לבחור עד '+LIMITS.lib+' משימות');return false;}
+  lib.push(item);
   saveLib();
   return true;
 }
@@ -2487,9 +2543,7 @@ function renderSheet(d){
 function rememberInLib(d){
   const nm = d.name.trim();
   if(!nm || lib.some(x => x.name === nm)) return;
-  lib.unshift({name:nm, icon:d.icon});
-  if(lib.length > LIMITS.lib) lib.length = LIMITS.lib;
-  saveLib();
+  addToLib(nm);
 }
 function commitDraft(){
   const d = ui.draft;
@@ -3024,6 +3078,7 @@ window.addEventListener('hashchange', async () => {
    ============================================================ */
 async function boot(){
   lib = loadLib();
+  libPool = loadLibPool();
   cloud = loadCloud();
   buildMenu();
   const local = loadLocal();
