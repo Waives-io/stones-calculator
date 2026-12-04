@@ -643,6 +643,16 @@ body.intro-mode nav.bar{display:none!important}
 @media(max-width:425px){.dream-toggle{gap:7px;padding-inline:12px}.dream-toggle .k{font-size:12.5px}.dream-toggle .dream-current{font-size:11.5px}}
 @media(max-width:350px){.dream-toggle{flex-wrap:wrap}.dream-toggle .dream-current{flex-basis:100%;order:3}}
 
+
+/* The optional suggestion library stays closed until the user requests it. */
+.library-card{margin-top:8px}
+.library-head{align-items:center;justify-content:flex-start;gap:8px}
+.library-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;
+ min-width:0;background:var(--face);border-radius:var(--r-pill);
+ padding:12px 15px;font-weight:800;text-align:start;font-size:14px;box-shadow:var(--lift-sm)}
+.library-caret{font-size:20px;color:var(--green-dark);line-height:1}
+.library-card>.padbox{padding:7px 4px 15px}
+
 </style>
 </head>
 <body>
@@ -1380,7 +1390,7 @@ async function shareUrl(){
 let state = emptyState();
 let lib = [];
 let ui = { screen:'list', editId:null, draft:null, menuOpen:false, collapsed:{}, toTop:false,
-           open:null, dashOpen:{}, introDismissed:false, dreamOpen:false };
+           open:null, dashOpen:{}, introDismissed:false, dreamOpen:false, libOpen:false };
 let undoSnapshot = null, undoTimer = null, snackTimer = null;
 /* Undoing the opening of somebody else's mapping has to let go of their code as
    well, or the next keystroke here would be written over their work. */
@@ -1634,12 +1644,19 @@ function renderList(res){
    No hours and no people live here on purpose: a ready-made duration would be a
    guess dressed up as data, and every business runs these tasks differently. */
 function libCard(redraw){
-  const card = el('div','card');
-  const head = el('div','cardhead');
-  head.appendChild(el('h2', null, 'הצעה למשימות אפשריות שחוזרות על עצמן'));
-  head.appendChild(infoButton('רשימת משימות מוכנות','אלה הצעות לשמות משימות בלבד. אפשר לבחור אותן במסך ״חדש״, לשנות את הרשימה ולהוסיף משימות משלכם. משך הזמן נקבע לכל משימה בנפרד.'));
+  const card=el('div','card library-card');
+  const head=el('div','cardhead library-head');
+  const toggle=el('button','library-toggle');
+  toggle.type='button';
+  toggle.setAttribute('aria-expanded',ui.libOpen?'true':'false');
+  toggle.appendChild(el('span',null,'משימות מוצעות'));
+  toggle.appendChild(el('span','library-caret',ui.libOpen?'⌃':'⌄'));
+  toggle.addEventListener('click',()=>{ui.libOpen=!ui.libOpen;redraw();});
+  head.appendChild(toggle);
+  head.appendChild(infoButton('רשימת משימות מוכנות',
+   'זו ספרייה של הצעות לשמות משימות בלבד. אפשר לבחור מהן בחלון ״חדש״, להוסיף הצעות ולמחוק. משימות שכבר שמרתם לא יימחקו אם תשנו את הספרייה.'));
   card.appendChild(head);
-  card.appendChild(libBox(redraw));
+  if(ui.libOpen)card.appendChild(libBox(redraw));
   return card;
 }
 function libBox(redraw){
