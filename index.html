@@ -545,6 +545,114 @@ select.freqsel{
   .row:active,.chip:active,.btn:active,.icobtn:active,.newbtn:active,.tick:active,
   .ghead:active,.disclink:active{transform:none}
 }
+
+/* LEAN UX: native Heebo font, compact, accessible first-use explanation */
+body.intro-mode{padding-bottom:0}
+body.intro-mode nav.bar{display:none!important}
+#formula[hidden]{display:none!important}
+.welcome{display:grid;gap:12px;padding:5px 0 14px}
+.welcome-hero{border:2px solid #fff;border-radius:25px;padding:18px 18px 16px;
+ background:radial-gradient(ellipse at 15% 0%,#f8fff5 0%,#ddeed4 58%,#bfdcb3 100%);
+ box-shadow:inset 0 2px 1px #fff,0 3px 3px #abc6a6,0 10px 19px #456a4320}
+.welcome-eyebrow{font-size:11px;color:var(--green-dark);font-weight:800}
+.welcome h2{margin:5px 0 6px;font-size:clamp(20px,5.4vw,25px);font-weight:800;line-height:1.22}
+.welcome-hero p{margin:0;color:var(--ink-soft);font-size:13.5px;line-height:1.45}
+.welcome-steps{display:flex;gap:5px;margin-top:15px}
+.welcome-steps span{flex:1;min-width:0;text-align:center;border-radius:12px;padding:8px 3px;background:#ffffffbd;font-weight:700;font-size:11px}
+.welcome-questions{padding:13px 18px;background:linear-gradient(155deg,#fff,#f8fbf8);
+ border:1px solid #fff;border-radius:23px;box-shadow:0 3px 2px #b9c8b5,0 8px 14px #345b3d1c}
+.welcome-questions-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.welcome-questions h3{margin:0;font-size:15.5px;font-weight:800}
+.welcome-tips{margin:8px 0 0;padding:0 16px 0 0;list-style:none}
+.welcome-tips li{font-size:12.6px;line-height:1.36;padding:5px 0;position:relative;border-bottom:1px solid #e9efe7}
+.welcome-tips li:last-child{border-bottom:0}
+.welcome-tips li::before{content:'';position:absolute;right:-14px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--pink)}
+.welcome-promise{text-align:center;border-radius:15px;margin:0;padding:11px 7px;color:var(--gold-ink);font-weight:800;font-size:13px;
+ border:1px solid #fff4dd;background:linear-gradient(#fff7e4,#f4d995);box-shadow:inset 0 2px 1px #fff,0 4px 7px #aa93433d}
+.welcome-cta{text-align:center;font-size:11px;color:var(--ink-soft);font-weight:600}
+.info-trigger{display:inline-grid;place-items:center;vertical-align:middle;flex:none;min-width:25px;height:25px;
+ border:1px solid #fff;border-radius:50%;background:var(--face);box-shadow:var(--lift-sm);
+ color:var(--screen-soft);font-weight:800;font-size:13px;font-style:normal}
+.info-trigger:hover{background:var(--green-soft)}
+.info-copy p{line-height:1.75;color:var(--ink-soft);margin:0 0 10px}
+@media(max-height:735px){
+ .welcome{gap:7px;padding-top:0}
+ .welcome-hero{padding:12px 14px 11px}
+ .welcome-hero p{font-size:12px;line-height:1.34}
+ .welcome-steps{margin-top:9px}
+ .welcome-steps span{padding:6px 2px;font-size:10px}
+ .welcome-questions{padding:9px 14px}
+ .welcome-tips{margin-top:4px}
+ .welcome-tips li{font-size:11.2px;line-height:1.24;padding:3px 0}
+ .welcome-tips li::before{top:9px}
+ .welcome-promise{padding:7px;font-size:11.5px}
+ .welcome-cta{font-size:10px}
+}
+@media(max-width:370px){
+ .welcome-steps span{font-size:10px;letter-spacing:-.3px}
+ .welcome-hero{padding-inline:12px}
+ .welcome-questions{padding-inline:12px}
+}
+
+/* LEAN settings: names and controls belong on the same line, no prose below fields. */
+.bizline{display:flex;align-items:center;gap:10px;padding:10px 5px}
+.bizlabel{font-size:14.5px;font-weight:800;white-space:nowrap;flex:none}
+.bizline .field{flex:1;min-width:0}
+.roles-inline-head{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.roles-inline-head h2{font-size:15px;white-space:nowrap}
+.role-add{margin-inline-start:auto;flex:none;min-width:0;white-space:nowrap;padding:8px 12px;font-size:12px}
+.label-info{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.label-info .qlabel{margin:0}
+.label-info .info-trigger{width:24px;height:24px}
+.label-info .freqsel{font-size:14px}
+@media(max-width:420px){
+ .bizline{gap:7px;padding-inline:2px}
+ .bizlabel{font-size:12.7px}
+ .bizline .field{font-size:13px;padding:11px 9px}
+ .roles-inline-head{gap:5px}
+ .roles-inline-head h2{font-size:13.4px}
+ .role-add{font-size:11px;padding:7px 9px}
+ .roles-inline-head .info-trigger{min-width:23px;height:23px}
+}
+@media(max-width:345px){
+ .bizlabel{font-size:11.8px}
+ .roles-inline-head h2{font-size:12px}
+ .role-add{padding:6px 7px;font-size:10px}
+}
+
+/* Dashboard: one collapsed multiselect with scrollable choices and custom values. */
+.stats-help{display:flex;justify-content:flex-end;margin:0 8px -7px}
+.stats-help .info-trigger{width:24px;height:24px}
+.dream-toggle{display:flex;align-items:center;gap:10px;text-align:start;min-height:58px;padding:12px 18px;border-radius:20px}
+.dream-toggle .k{display:block;flex:none;font-weight:800;font-size:14px;white-space:nowrap}
+.dream-toggle .dream-current{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ font-size:12.5px;font-weight:600;color:var(--green-dark);margin:0;text-align:start}
+.dream-caret{font-size:19px;color:var(--green-dark);flex:none}
+.dream-panel{margin-top:10px;border-radius:20px;padding:12px 12px 14px;
+ border:1px solid white;background:linear-gradient(165deg,#fff,#f3f8f1);
+ box-shadow:var(--lift-sm)}
+.dream-options{max-height:225px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b4d2a9 transparent}
+.dream-option{display:flex;align-items:center;gap:10px;padding:9px 5px;border-bottom:1px solid #e4eee0}
+.dream-option:last-child{border-bottom:0}
+.dream-choice{display:flex;gap:10px;align-items:center;min-width:0;flex:1;cursor:pointer;font-size:13.5px;font-weight:600}
+.dream-choice input{width:18px;height:18px;flex:none;accent-color:var(--green-dark)}
+.dream-remove{flex:none;color:var(--pink-ink);background:#fce8ec;border-radius:11px;padding:4px 9px}
+.dream-add-row{display:flex;gap:9px;align-items:center;margin-top:13px}
+.dream-add-row .field{flex:1;min-width:0}
+.dream-add-row .btn{flex:none;min-width:0;padding:10px 13px}
+@media(max-width:425px){.dream-toggle{gap:7px;padding-inline:12px}.dream-toggle .k{font-size:12.5px}.dream-toggle .dream-current{font-size:11.5px}}
+@media(max-width:350px){.dream-toggle{flex-wrap:wrap}.dream-toggle .dream-current{flex-basis:100%;order:3}}
+
+
+/* The optional suggestion library stays closed until the user requests it. */
+.library-card{margin-top:8px}
+.library-head{align-items:center;justify-content:flex-start;gap:8px}
+.library-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;
+ min-width:0;background:var(--face);border-radius:var(--r-pill);
+ padding:12px 15px;font-weight:800;text-align:start;font-size:14px;box-shadow:var(--lift-sm)}
+.library-caret{font-size:20px;color:var(--green-dark);line-height:1}
+.library-card>.padbox{padding:7px 4px 15px}
+
 </style>
 </head>
 <body>
@@ -1282,7 +1390,7 @@ async function shareUrl(){
 let state = emptyState();
 let lib = [];
 let ui = { screen:'list', editId:null, draft:null, menuOpen:false, collapsed:{}, toTop:false,
-           open:null, dashOpen:{} };
+           open:null, dashOpen:{}, introDismissed:false, dreamOpen:false, libOpen:false, infoReturnFocus:null };
 let undoSnapshot = null, undoTimer = null, snackTimer = null;
 /* Undoing the opening of somebody else's mapping has to let go of their code as
    well, or the next keystroke here would be written over their work. */
@@ -1316,6 +1424,54 @@ function iconSvg(key, size){ return pathSvg((ICONS[key] || ICONS.clip).d, size);
 const CHECK_D = 'm4 12.5 5 5L20 6.5';
 const CARET_D = 'm6 9 6 6 6-6';
 
+/* A single accessible information sheet, using the app's existing overlay. */
+function infoButton(title, lines){
+  const b=el('button','info-trigger','i');
+  b.type='button';
+  b.setAttribute('aria-label','מידע: ' + title);
+  b.title=title;
+  b.addEventListener('click', () => openInfo(title,lines));
+  return b;
+}
+function openInfo(title, lines){
+  ui.infoReturnFocus=document.activeElement;
+  const sheet=$('sheet2'); sheet.textContent='';
+  const head=el('div','sheethead plain');
+  const h=el('h2',null,title); h.id='tipsTitle';
+  head.appendChild(h);
+  const x=el('button','icobtn','✕');
+  x.type='button'; x.setAttribute('aria-label','סגירה');
+  x.addEventListener('click',closeTips);
+  head.appendChild(x); sheet.appendChild(head);
+  const body=el('div','sheetbody info-copy');
+  const items=Array.isArray(lines)?lines:[lines];
+  items.forEach(t=>body.appendChild(el('p',null,t)));
+  sheet.appendChild(body);
+  $('scrim2').hidden=false; document.body.style.overflow='hidden'; x.focus();
+}
+function renderWelcome(){
+  const host=$('screenList');
+  const wrap=el('div','welcome');
+  const hero=el('div','welcome-hero');
+  hero.appendChild(el('div','welcome-eyebrow','פחות שוטף. יותר צמיחה.'));
+  hero.appendChild(el('h2',null,'לאן נעלם הזמן של הצוות?'));
+  hero.appendChild(el('p',null,'משימות קטנות שחוזרות בכל יום מצטברות לשעות. המחשבון מראה כמה מהזמן הזה אפשר להחזיר לצוות.'));
+  const steps=el('div','welcome-steps');
+  ['1 · בוחרים משימות','2 · מודדים זמן','3 · מגלים הזדמנויות'].forEach(t=>steps.appendChild(el('span',null,t)));
+  hero.appendChild(steps); wrap.appendChild(hero);
+  const examples=el('div','welcome-questions');
+  const head=el('div','welcome-questions-head');
+  head.appendChild(el('h3',null,'נשמע מוכר?'));
+  head.appendChild(infoButton('שאלות שעוזרות למצוא משימות',TIPS));
+  examples.appendChild(head);
+  const list=el('ul','welcome-tips');
+  TIPS.forEach(t=>list.appendChild(el('li',null,t)));
+  examples.appendChild(list); wrap.appendChild(examples);
+  wrap.appendChild(el('p','welcome-promise','שעות שחוזרות לצוות, לדברים החשובים באמת.'));
+  wrap.appendChild(el('div','welcome-cta','לחצו על ״חדש״ למעלה כדי להתחיל'));
+  host.appendChild(wrap);
+}
+
 function fmtMinutes(m){
   if(m < 60) return m + ' דק׳';
   const h = m/60;
@@ -1347,13 +1503,15 @@ function render(){
   $('navList').setAttribute('aria-current', ui.screen === 'list' ? 'page' : 'false');
   $('navDash').setAttribute('aria-current', ui.screen === 'dash' ? 'page' : 'false');
   $('navSet').setAttribute('aria-current', ui.screen === 'set' ? 'page' : 'false');
+  const welcome = ui.screen === 'list' && !res.rows.length && !ui.introDismissed;
+  document.body.classList.toggle('intro-mode',welcome);
   $('appTitle').textContent = 'מחשבון שעות' + (state.biz.trim() ? ' · ' + state.biz.trim() : '');
   if(ui.screen === 'list') renderList(res);
   if(ui.screen === 'set')  renderSettings(res);
   if(ui.screen === 'dash') renderDash(res);
   /* The full-position arithmetic explains the dashboard's numbers. On the list and
      in the settings it is a footnote to nothing. */
-  $('formula').hidden = ui.screen !== 'dash';
+  $('formula').hidden = true;
   renderFormula();
   if(ui.toTop){ ui.toTop = false; window.scrollTo(0, 0); }
   else window.scrollTo(0, y);
@@ -1434,25 +1592,12 @@ function renderList(res){
   const card = el('div','card');
 
   if(!res.rows.length){
-    const e = el('div','empty');
-    e.appendChild(el('h3', null, 'רשימת המשימות שחוזרות על עצמן'));
-    e.appendChild(el('p', null, 'הוסיפו משימה קטנה שחוזרת על עצמה בכפתור "חדש" שלמעלה, והיא תתקפל לשורה אחת עם השעות שהיא מחזירה לחודש.'));
-    const demo = el('button','btn ghost','טעינת דוגמה');
-    demo.type = 'button';
-    demo.id = 'emptyDemo';
-    demo.addEventListener('click', loadDemo);
-    e.appendChild(demo);
-    /* Somebody who was given a code lands here, on an empty screen, with nothing
-       to do with it. This is the one place that line belongs. */
-    const or = el('p','emptyor','קיבלתם קוד של מיפוי קיים? ');
-    const codeBtn = el('button','inline-link','הקלדת קוד');
-    codeBtn.type = 'button'; codeBtn.id = 'emptyCode';
-    codeBtn.addEventListener('click', openCodeEntry);
-    or.appendChild(codeBtn);
-    e.appendChild(or);
-    card.appendChild(e);
+    if(!ui.introDismissed){ renderWelcome(); return; }
+    const empty=el('div','empty lean-empty');
+    empty.appendChild(el('h3',null,'המשימות שלכם'));
+    empty.appendChild(el('p',null,'הרשימה ריקה כרגע. לחצו על ״חדש״ כדי להוסיף משימה שחוזרת על עצמה.'));
+    card.appendChild(empty);
     host.appendChild(card);
-    host.appendChild(tipsButton());
     return;
   }
 
@@ -1500,17 +1645,25 @@ function renderList(res){
    No hours and no people live here on purpose: a ready-made duration would be a
    guess dressed up as data, and every business runs these tasks differently. */
 function libCard(redraw){
-  const card = el('div','card');
-  const head = el('div','cardhead');
-  head.appendChild(el('h2', null, 'הצעה למשימות אפשריות שחוזרות על עצמן'));
+  const card=el('div','card library-card');
+  const head=el('div','cardhead library-head');
+  const toggle=el('button','library-toggle');
+  toggle.type='button';
+  toggle.setAttribute('aria-expanded',ui.libOpen?'true':'false');
+  toggle.appendChild(el('span',null,'משימות מוצעות'));
+  toggle.appendChild(el('span','library-caret',ui.libOpen?'⌃':'⌄'));
+  toggle.addEventListener('click',()=>{ui.libOpen=!ui.libOpen;redraw();});
+  head.appendChild(toggle);
+  head.appendChild(infoButton('רשימת משימות מוכנות',
+   'זו ספרייה של הצעות לשמות משימות בלבד. אפשר לבחור מהן בחלון ״חדש״, להוסיף הצעות ולמחוק. משימות שכבר שמרתם לא יימחקו אם תשנו את הספרייה.'));
   card.appendChild(head);
-  card.appendChild(libBox(redraw));
+  if(ui.libOpen)card.appendChild(libBox(redraw));
   return card;
 }
 function libBox(redraw){
   const box = el('div','padbox');
   if(!lib.length){
-    box.appendChild(el('p','hint','הרשימה ריקה כרגע. כל שם שתוסיפו כאן יחכה לפעם הבאה.'));
+    /* An empty suggestion list needs no permanent explanatory paragraph. */
   }else{
     const chips = el('div','chips');
     lib.forEach(item => {
@@ -1632,34 +1785,36 @@ function renderSettings(res){
   host.textContent = '';
 
   const biz = el('div','card');
-  const bh = el('div','cardhead');
-  bh.appendChild(el('h2', null, 'שם העסק או המשרד'));
-  biz.appendChild(bh);
-  const bbox = el('div','padbox');
+  const bline = el('div','bizline');
+  const blabel = el('label','bizlabel','שם העסק או המשרד');
+  blabel.htmlFor='fBiz';
+  bline.appendChild(blabel);
+  bline.appendChild(infoButton('שם העסק או המשרד','השם שתזינו יופיע בכותרת המחשבון ובסיכום המיפוי.'));
   const bin = document.createElement('input');
-  bin.type = 'text'; bin.className = 'field'; bin.id = 'fBiz';
-  bin.placeholder = 'למשל: משרד עורכי דין לוי';
-  bin.maxLength = LIMITS.biz;
-  bin.value = state.biz;
+  bin.type='text'; bin.className='field'; bin.id='fBiz';
+  bin.placeholder='למשל: משרד עורכי דין לוי';
+  bin.maxLength=LIMITS.biz; bin.value=state.biz;
   bin.setAttribute('aria-label','שם העסק או המשרד');
   bin.addEventListener('input', () => {
-    state.biz = bin.value.slice(0, LIMITS.biz);
-    $('appTitle').textContent = 'מחשבון שעות' + (state.biz.trim() ? ' · ' + state.biz.trim() : '');
+    state.biz = bin.value.slice(0,LIMITS.biz);
+    $('appTitle').textContent='מחשבון שעות' + (state.biz.trim() ? ' · ' + state.biz.trim() : '');
     save();
   });
-  bbox.appendChild(bin);
-  bbox.appendChild(el('p','hint','כשזה מלא, השם מצטרף לכותרת המחשבון ולסיכום.'));
-  biz.appendChild(bbox);
+  bline.appendChild(bin);
+  biz.appendChild(bline);
   host.appendChild(biz);
 
   const gcard = el('div','card');
   const gh = el('div','cardhead');
-  gh.appendChild(el('h2', null, 'למי משויכות המשימות'));
-  gh.appendChild(el('span','sub','שם וכמה אנשים'));
+  gh.classList.add('roles-inline-head');
+  gh.appendChild(el('h2', null, 'למי משויכות המשימות?'));
+  gh.appendChild(infoButton('תפקידים ואנשים','ציינו את שם התפקיד ואת מספר העובדים שמבצעים אותו. מספר האנשים מכפיל את הזמן של המשימות המשויכות, אם כולם מבצעים אותן.'));
+  const addg=el('button','btn sm role-add','+ תפקיד');
+  addg.type='button'; addg.id='btnAddGroup';
+  addg.setAttribute('aria-label','הוסף תפקיד');
+  addg.addEventListener('click', () => apply(() => { state.groups.push(newGroup('', 1)); }));
+  gh.appendChild(addg);
   gcard.appendChild(gh);
-  if(!state.groups.length){
-    gcard.appendChild(el('p','hint','עוד לא הגדרתם שיוכים. אפשר להוסיף "צוות רכש" עם שלושה אנשים, או "מנהלת HR" עם אחד — איך שנכון אצלכם.')).style.padding = '14px 15px 0';
-  }
   state.groups.forEach(g => {
     const row = el('div','setrow');
     const name = document.createElement('input');
@@ -1714,13 +1869,6 @@ function renderSettings(res){
     row.appendChild(del);
     gcard.appendChild(row);
   });
-  const gfoot = el('div','padbox');
-  const addg = el('button','btn block','+ הוסף תפקיד');
-  addg.type = 'button'; addg.id = 'btnAddGroup';
-  addg.addEventListener('click', () => apply(() => { state.groups.push(newGroup('', 1)); }));
-  gfoot.appendChild(addg);
-  gfoot.appendChild(el('p','hint','מספר האנשים מכפיל את כל המשימות המשויכות, בהנחה שכולם עושים אותן באותו זמן.'));
-  gcard.appendChild(gfoot);
   host.appendChild(gcard);
 
   host.appendChild(libCard(render));
@@ -1750,17 +1898,83 @@ function renderDash(res){
   ban.appendChild(left);
   card.appendChild(ban);
 
-  const dreamText = res.dream.chips.join(' · ');
-  /* The bar is the way in: pressing it takes you to the question it is asking. */
-  const db = el('button','dreambar');
-  db.type = 'button'; db.id = 'btnDream';
+  const statsHelp=el('div','stats-help');
+  statsHelp.appendChild(infoButton('איך מחושבות השעות?', [
+    'לכל משימה מחשבים את הזמן שלה, כפול התדירות בחודש, כפול מספר העובדים הרלוונטיים וכפול שיעור האוטומציה שהוגדר.',
+    'משרה מלאה = ' + FTE_MONTH + ' שעות בחודש (' + DAYS_MONTH + ' ימי עבודה, ' + DAY_HOURS + ' שעות ביום). משימה שבועית מוכפלת ב-' + WEEKS_MONTH + '.',
+    'הנתונים מבוססים על ההערכות שתזינו, ואתם יכולים לשנות אותן בכל שלב.'
+  ]));
+  card.appendChild(statsHelp);
+  const selectedText = () => state.dream.chips.join(' · ') || 'בחרו אפשרויות לצמיחה';
+  const db=el('button','dreambar dream-toggle');
+  db.id='btnDream'; db.type='button';
+  db.setAttribute('aria-expanded',ui.dreamOpen?'true':'false');
+  db.setAttribute('aria-controls','dreamOptions');
   db.appendChild(el('span','k','מה אפשרי בזמן שהתפנה?'));
-  db.appendChild(el('b', null, dreamText || '(לחצו פה)'));
-  db.addEventListener('click', () => {
-    const target = $('dreamBlock');
-    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-  });
+  db.appendChild(el('b','dream-current',selectedText()));
+  db.appendChild(el('span','dream-caret',ui.dreamOpen?'⌃':'⌄'));
+  db.addEventListener('click',()=>{ui.dreamOpen=!ui.dreamOpen;render();});
   card.appendChild(db);
+  if(ui.dreamOpen){
+    const panel=el('div','dream-panel'); panel.id='dreamOptions';
+    panel.setAttribute('role','group'); panel.setAttribute('aria-label','יעדים לזמן שהתפנה');
+    const options=el('div','dream-options');
+    const toggle=(c,checked)=>{
+      const i=state.dream.chips.indexOf(c);
+      if(checked && i===-1) state.dream.chips.push(c);
+      if(!checked && i!==-1) state.dream.chips.splice(i,1);
+      save();
+      const visible=$('btnDream');
+      if(visible) visible.querySelector('.dream-current').textContent=selectedText();
+    };
+    const addOption=(c,custom)=>{
+      const item=el('div','dream-option');
+      const label=el('label','dream-choice');
+      const check=document.createElement('input');
+      check.type='checkbox'; check.checked=state.dream.chips.indexOf(c)!==-1;
+      check.setAttribute('aria-label',c);
+      check.addEventListener('change',()=>toggle(c,check.checked));
+      label.appendChild(check); label.appendChild(el('span',null,c));
+      item.appendChild(label);
+      if(custom){
+        const remove=el('button','dream-remove','✕');
+        remove.type='button';remove.setAttribute('aria-label','הסרת ' + c);
+        remove.addEventListener('click',()=>{
+          const i=state.dream.custom.indexOf(c);
+          if(i!==-1)state.dream.custom.splice(i,1);
+          const j=state.dream.chips.indexOf(c);
+          if(j!==-1)state.dream.chips.splice(j,1);
+          save(); render();
+        });
+        item.appendChild(remove);
+      }
+      options.appendChild(item);
+    };
+    DREAM_CHIPS.forEach(c=>addOption(c,false));
+    state.dream.custom.forEach(c=>addOption(c,true));
+    panel.appendChild(options);
+    const addRow=el('div','dream-add-row');
+    const free=document.createElement('input');
+    free.type='text';free.className='field';free.id='fDream';
+    free.maxLength=LIMITS.dreamName;free.placeholder='הוסיפו אפשרות משלכם';
+    free.setAttribute('aria-label','הוספת אפשרות משלכם');
+    const add=el('button','btn sm','+ הוספה');add.type='button';add.id='btnDreamAdd';
+    const send=()=>{
+      const name=free.value.trim().slice(0,LIMITS.dreamName);
+      if(!name)return;
+      const exists=DREAM_CHIPS.includes(name)||state.dream.custom.includes(name);
+      if(!exists && state.dream.custom.length>=LIMITS.dream){toast('אפשר עד ' + LIMITS.dream + ' אפשרויות משלכם');return;}
+      if(!exists)state.dream.custom.push(name);
+      if(!state.dream.chips.includes(name))state.dream.chips.push(name);
+      save();render();
+      const input=$('fDream');if(input)input.focus();
+    };
+    add.addEventListener('click',send);
+    free.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
+    addRow.appendChild(free);addRow.appendChild(add);
+    panel.appendChild(addRow);
+    card.appendChild(panel);
+  }
 
   /* One question — where the time sits — answered twice: once by task, once by
      role. Each answer keeps its own colour, so neither list is read as a ranking
@@ -1787,78 +2001,6 @@ function renderDash(res){
     }
     card.appendChild(wb);
   }
-
-  const qb = el('div','block');
-  qb.id = 'dreamBlock';
-  qb.appendChild(el('h3', null, 'מה הייתם עושים עם הזמן הזה?'));
-  const chips = el('div','chips grid grid2');
-  const toggle = c => apply(() => {
-    const i = state.dream.chips.indexOf(c);
-    if(i === -1) state.dream.chips.push(c); else state.dream.chips.splice(i,1);
-  });
-  const chipFace = c => {
-    const on = state.dream.chips.indexOf(c) !== -1;
-    const b = el('button','chip sm gold');
-    b.type = 'button';
-    b.appendChild(el('bdi', null, c));
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if(on) b.appendChild(el('span','spark','✨'));
-    b.addEventListener('click', () => toggle(c));
-    return b;
-  };
-  DREAM_CHIPS.forEach(c => chips.appendChild(chipFace(c)));
-  /* Her own options sit among the six, not under them — the only difference is that
-     hers can be taken off again. */
-  state.dream.custom.forEach(c => {
-    const pair = el('span','readychip');
-    pair.appendChild(chipFace(c));
-    const x = el('button','chipx','✕');
-    x.type = 'button';
-    x.setAttribute('aria-label','הסרת ' + c);
-    x.addEventListener('click', () => apply(() => {
-      const i = state.dream.custom.indexOf(c);
-      if(i !== -1) state.dream.custom.splice(i,1);
-      const j = state.dream.chips.indexOf(c);
-      if(j !== -1) state.dream.chips.splice(j,1);
-    }));
-    pair.appendChild(x);
-    chips.appendChild(pair);
-  });
-  qb.appendChild(chips);
-
-  /* Before this, what she typed here went nowhere visible: it was saved, silently,
-     and no option appeared. Now it becomes an option like the others — by the
-     button, or by Enter. */
-  const row = el('div','unitrow');
-  const free = document.createElement('input');
-  free.type = 'text'; free.className = 'field'; free.id = 'fDream';
-  free.placeholder = 'הוסיפו אפשרות משלכם';
-  free.maxLength = LIMITS.dreamName;
-  free.setAttribute('aria-label','הוספת אפשרות משלכם');
-  const go = el('button','btn sm','הוספה');
-  go.type = 'button'; go.id = 'btnDreamAdd';
-  go.style.flex = '0 0 auto';
-  const send = () => {
-    const t = free.value.trim().slice(0, LIMITS.dreamName);
-    if(!t) return;
-    const known = DREAM_CHIPS.indexOf(t) !== -1 || state.dream.custom.indexOf(t) !== -1;
-    if(known){
-      if(state.dream.chips.indexOf(t) === -1) toggle(t);
-      else { free.value = ''; toast('האפשרות כבר ברשימה'); return; }
-    }else if(state.dream.custom.length >= LIMITS.dream){
-      toast('אפשר עד ' + LIMITS.dream + ' אפשרויות משלכם'); return;
-    }else{
-      apply(() => { state.dream.custom.push(t); state.dream.chips.push(t); });
-    }
-    const again = $('fDream');
-    if(again){ again.value = ''; again.focus(); }
-  };
-  go.addEventListener('click', send);
-  free.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); send(); } });
-  row.appendChild(free);
-  row.appendChild(go);
-  qb.appendChild(row);
-  card.appendChild(qb);
 
   host.appendChild(card);
 }
@@ -1993,8 +2135,9 @@ function openTips(){
 function closeTips(){
   $('scrim2').hidden = true;
   $('sheet2').textContent = '';
-  document.body.style.overflow = '';
-  window.scrollTo(0, 0);
+  document.body.style.overflow = ui.draft ? 'hidden' : '';
+  const back=ui.infoReturnFocus; ui.infoReturnFocus=null;
+  if(back && back.isConnected)back.focus();
 }
 
 /* ---- the item sheet: everything about one task, with a live number on top ---- */
@@ -2178,7 +2321,10 @@ function renderSheet(d){
   const q1 = el('div','q');
   const l1 = el('label','qlabel','למי משויכת המשימה?');
   l1.setAttribute('for','fAssign');
-  q1.appendChild(l1);
+  const label1=el('div','label-info');
+  label1.appendChild(l1);
+  label1.appendChild(infoButton('שיוך המשימה', 'בחרו תפקיד, או הקלידו תפקיד חדש. במסך ״הגדרות״ אפשר להגדיר כמה אנשים מבצעים את המשימה. אם לא משייכים, המשימה נספרת פעם אחת.'));
+  q1.appendChild(label1);
   q1.appendChild(combo({
     id:'fAssign', key:'assign', label:'למי משויכת המשימה',
     placeholder:'בחרו תפקיד או הקלידו חדש',
@@ -2195,16 +2341,17 @@ function renderSheet(d){
     redraw:() => renderSheet(d)
   }));
   const gnow = groupByName(d.gname);
-  q1.appendChild(el('p','hint', gnow && gnow.people > 1
-    ? 'המשימה מוכפלת ב-' + gnow.people + ' אנשים. את הרשימה והכמויות משנים במסך "הגדרות".'
-    : 'את רשימת התפקידים ואת מספר האנשים משנים במסך "הגדרות".'));
+  /* Assignment explanation is available from its i icon. */
   body.appendChild(q1);
 
   /* 2 — what the task is. The name also chooses the icon. */
   const q2 = el('div','q');
   const l2 = el('label','qlabel','מה המשימה?');
   l2.setAttribute('for','fName');
-  q2.appendChild(l2);
+  const label2=el('div','label-info');
+  label2.appendChild(l2);
+  label2.appendChild(infoButton('בחירת משימה','אפשר לבחור משימה מהרשימה המוצעת או להקליד שם חדש. את הספרייה מנהלים במסך ״הגדרות״.'));
+  q2.appendChild(label2);
   q2.appendChild(combo({
     id:'fName', key:'name', label:'מה המשימה',
     placeholder:'בחרו משימה או הקלידו חדשה',
@@ -2217,7 +2364,7 @@ function renderSheet(d){
     onAdd:nm => { addToLib(nm); d.name = nm; d.icon = iconFor(nm); renderSheet(d); toast('נוסף לרשימת המשימות'); },
     redraw:() => renderSheet(d)
   }));
-  q2.appendChild(el('p','hint','את רשימת המשימות המוצעות משנים במסך "הגדרות".'));
+  /* Task library guidance is in the contextual i icon. */
   body.appendChild(q2);
 
   /* 3 — how long it takes. The frequency is a dropdown INSIDE the question, and the
@@ -2240,7 +2387,10 @@ function renderSheet(d){
   });
   l3.appendChild(sel);
   l3.appendChild(document.createTextNode('?'));
-  q3.appendChild(l3);
+  const label3=el('div','label-info');
+  label3.appendChild(l3);
+  label3.appendChild(infoButton('זמן ותדירות','בחרו כמה זמן פעולה אחת אורכת וכמה פעמים היא מתבצעת. באפשרות ״אחר״ אפשר להקליד משך בדקות או בשעות.'));
+  q3.appendChild(label3);
   const c3 = el('div','chips grid');
   TIME_KEYS.forEach(m => {
     const b = el('button','chip', fmtMinutes(m));
@@ -2284,17 +2434,20 @@ function renderSheet(d){
     });
     row.appendChild(units);
     q3.appendChild(row);
-    q3.appendChild(el('p','hint','כותבים מספר ובוחרים אם הוא בדקות או בשעות.'));
+    /* Unit instructions are inside the contextual information icon. */
   }
   const weekly = (d.minutes/60) * freqFactor(d.freq) / WEEKS_MONTH;
   if(weekly > 42){
-    q3.appendChild(el('p','hint warn','זה יותר מ-42 שעות בשבוע לאדם אחד. אם זה נעשה בכמה ידיים, כדאי לשייך את המשימה לשיוך עם כמה אנשים.'));
+    q3.appendChild(infoButton('בדיקת תדירות חריגה','ההיקף שהזנתם גבוה מ-42 שעות בשבוע לאדם אחד. בדקו אם הפעולה נעשית בידי מספר אנשים, ואם כן, עדכנו את כמות האנשים בהגדרות.'));
   }
   body.appendChild(q3);
 
   /* 4 — how much of it can run by itself. An estimate, and it says so. */
   const q4 = el('div','q');
-  q4.appendChild(el('div','qlabel','כמה מזה אפשר להפוך לאוטומטי? (הערכה)'));
+  const label4=el('div','label-info');
+  label4.appendChild(el('div','qlabel','כמה מזה אפשר להפוך לאוטומטי? (הערכה)'));
+  label4.appendChild(infoButton('שיעור אוטומציה','זהו שיעור משוער. שנו את האחוז כדי לראות את ההשפעה על השעות החודשיות שבתצוגה למעלה.'));
+  q4.appendChild(label4);
   const c4 = el('div','chips grid grid2');
   AUTOS.slice().reverse().forEach(a => {
     const b = el('button','chip gold', AUTO_LABEL[a] + ' (' + Math.round(a*100) + '%)');
@@ -2305,7 +2458,7 @@ function renderSheet(d){
     c4.appendChild(b);
   });
   q4.appendChild(c4);
-  q4.appendChild(el('p','hint','אפשר לשנות בכל רגע ולראות איך המספר למעלה זז.'));
+  /* Automation estimate guidance is available from i. */
   body.appendChild(q4);
 
   sheet.appendChild(body);
@@ -2462,6 +2615,7 @@ function resetAll(){
   const prev = snapshot();
   state = emptyState();
   ui.screen = 'list'; ui.collapsed = {}; ui.toTop = true;
+  ui.introDismissed=false; ui.dreamOpen=false;
   save(); render();
   offerUndo('תרחיש חדש', prev);
 }
@@ -2797,7 +2951,11 @@ function buildMenu(){
   });
 }
 
-$('btnNew').addEventListener('click', () => { closeMenu(); openSheet(null); });
+$('btnNew').addEventListener('click', () => {
+  closeMenu();
+  if(!ui.introDismissed){ ui.introDismissed=true; ui.screen='list'; render(); }
+  openSheet(null);
+});
 $('btnMenu').addEventListener('click', () => {
   ui.menuOpen = !ui.menuOpen;
   $('menu').hidden = !ui.menuOpen;
@@ -2826,9 +2984,9 @@ document.addEventListener('keydown', ev => {
   /* The question on top answers first: it is the only thing that can delete. */
   if(!$('scrim3').hidden){ closeAsk(); return; }
   /* The first Escape closes the open list, the second closes the sheet. */
+  if(!$('scrim2').hidden){ closeTips(); return; }
   if(ui.open){ closeComboNow(); return; }
   if(ui.draft) closeSheet();
-  else if(!$('scrim2').hidden) closeTips();
   else if(ui.menuOpen) closeMenu();
 });
 
