@@ -1390,7 +1390,7 @@ async function shareUrl(){
 let state = emptyState();
 let lib = [];
 let ui = { screen:'list', editId:null, draft:null, menuOpen:false, collapsed:{}, toTop:false,
-           open:null, dashOpen:{}, introDismissed:false, dreamOpen:false, libOpen:false };
+           open:null, dashOpen:{}, introDismissed:false, dreamOpen:false, libOpen:false, infoReturnFocus:null };
 let undoSnapshot = null, undoTimer = null, snackTimer = null;
 /* Undoing the opening of somebody else's mapping has to let go of their code as
    well, or the next keystroke here would be written over their work. */
@@ -1434,6 +1434,7 @@ function infoButton(title, lines){
   return b;
 }
 function openInfo(title, lines){
+  ui.infoReturnFocus=document.activeElement;
   const sheet=$('sheet2'); sheet.textContent='';
   const head=el('div','sheethead plain');
   const h=el('h2',null,title); h.id='tipsTitle';
@@ -2134,8 +2135,9 @@ function openTips(){
 function closeTips(){
   $('scrim2').hidden = true;
   $('sheet2').textContent = '';
-  document.body.style.overflow = '';
-  window.scrollTo(0, 0);
+  document.body.style.overflow = ui.draft ? 'hidden' : '';
+  const back=ui.infoReturnFocus; ui.infoReturnFocus=null;
+  if(back && back.isConnected)back.focus();
 }
 
 /* ---- the item sheet: everything about one task, with a live number on top ---- */
@@ -2982,9 +2984,9 @@ document.addEventListener('keydown', ev => {
   /* The question on top answers first: it is the only thing that can delete. */
   if(!$('scrim3').hidden){ closeAsk(); return; }
   /* The first Escape closes the open list, the second closes the sheet. */
+  if(!$('scrim2').hidden){ closeTips(); return; }
   if(ui.open){ closeComboNow(); return; }
   if(ui.draft) closeSheet();
-  else if(!$('scrim2').hidden) closeTips();
   else if(ui.menuOpen) closeMenu();
 });
 
