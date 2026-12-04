@@ -593,6 +593,32 @@ body.intro-mode nav.bar{display:none!important}
  .welcome-hero{padding-inline:12px}
  .welcome-questions{padding-inline:12px}
 }
+
+/* LEAN settings: names and controls belong on the same line, no prose below fields. */
+.bizline{display:flex;align-items:center;gap:10px;padding:10px 5px}
+.bizlabel{font-size:14.5px;font-weight:800;white-space:nowrap;flex:none}
+.bizline .field{flex:1;min-width:0}
+.roles-inline-head{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.roles-inline-head h2{font-size:15px;white-space:nowrap}
+.role-add{margin-inline-start:auto;flex:none;min-width:0;white-space:nowrap;padding:8px 12px;font-size:12px}
+.label-info{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.label-info .qlabel{margin:0}
+.label-info .info-trigger{width:24px;height:24px}
+.label-info .freqsel{font-size:14px}
+@media(max-width:420px){
+ .bizline{gap:7px;padding-inline:2px}
+ .bizlabel{font-size:12.7px}
+ .bizline .field{font-size:13px;padding:11px 9px}
+ .roles-inline-head{gap:5px}
+ .roles-inline-head h2{font-size:13.4px}
+ .role-add{font-size:11px;padding:7px 9px}
+ .roles-inline-head .info-trigger{min-width:23px;height:23px}
+}
+@media(max-width:345px){
+ .bizlabel{font-size:11.8px}
+ .roles-inline-head h2{font-size:12px}
+ .role-add{padding:6px 7px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -1587,6 +1613,7 @@ function libCard(redraw){
   const card = el('div','card');
   const head = el('div','cardhead');
   head.appendChild(el('h2', null, 'הצעה למשימות אפשריות שחוזרות על עצמן'));
+  head.appendChild(infoButton('רשימת משימות מוכנות','אלה הצעות לשמות משימות בלבד. אפשר לבחור אותן במסך ״חדש״, לשנות את הרשימה ולהוסיף משימות משלכם. משך הזמן נקבע לכל משימה בנפרד.'));
   card.appendChild(head);
   card.appendChild(libBox(redraw));
   return card;
@@ -1594,7 +1621,7 @@ function libCard(redraw){
 function libBox(redraw){
   const box = el('div','padbox');
   if(!lib.length){
-    box.appendChild(el('p','hint','הרשימה ריקה כרגע. כל שם שתוסיפו כאן יחכה לפעם הבאה.'));
+    /* An empty suggestion list needs no permanent explanatory paragraph. */
   }else{
     const chips = el('div','chips');
     lib.forEach(item => {
@@ -1716,34 +1743,36 @@ function renderSettings(res){
   host.textContent = '';
 
   const biz = el('div','card');
-  const bh = el('div','cardhead');
-  bh.appendChild(el('h2', null, 'שם העסק או המשרד'));
-  biz.appendChild(bh);
-  const bbox = el('div','padbox');
+  const bline = el('div','bizline');
+  const blabel = el('label','bizlabel','שם העסק או המשרד');
+  blabel.htmlFor='fBiz';
+  bline.appendChild(blabel);
+  bline.appendChild(infoButton('שם העסק או המשרד','השם שתזינו יופיע בכותרת המחשבון ובסיכום המיפוי.'));
   const bin = document.createElement('input');
-  bin.type = 'text'; bin.className = 'field'; bin.id = 'fBiz';
-  bin.placeholder = 'למשל: משרד עורכי דין לוי';
-  bin.maxLength = LIMITS.biz;
-  bin.value = state.biz;
+  bin.type='text'; bin.className='field'; bin.id='fBiz';
+  bin.placeholder='למשל: משרד עורכי דין לוי';
+  bin.maxLength=LIMITS.biz; bin.value=state.biz;
   bin.setAttribute('aria-label','שם העסק או המשרד');
   bin.addEventListener('input', () => {
-    state.biz = bin.value.slice(0, LIMITS.biz);
-    $('appTitle').textContent = 'מחשבון שעות' + (state.biz.trim() ? ' · ' + state.biz.trim() : '');
+    state.biz = bin.value.slice(0,LIMITS.biz);
+    $('appTitle').textContent='מחשבון שעות' + (state.biz.trim() ? ' · ' + state.biz.trim() : '');
     save();
   });
-  bbox.appendChild(bin);
-  bbox.appendChild(el('p','hint','כשזה מלא, השם מצטרף לכותרת המחשבון ולסיכום.'));
-  biz.appendChild(bbox);
+  bline.appendChild(bin);
+  biz.appendChild(bline);
   host.appendChild(biz);
 
   const gcard = el('div','card');
   const gh = el('div','cardhead');
-  gh.appendChild(el('h2', null, 'למי משויכות המשימות'));
-  gh.appendChild(el('span','sub','שם וכמה אנשים'));
+  gh.classList.add('roles-inline-head');
+  gh.appendChild(el('h2', null, 'למי משויכות המשימות?'));
+  gh.appendChild(infoButton('תפקידים ואנשים','ציינו את שם התפקיד ואת מספר העובדים שמבצעים אותו. מספר האנשים מכפיל את הזמן של המשימות המשויכות, אם כולם מבצעים אותן.'));
+  const addg=el('button','btn sm role-add','+ תפקיד');
+  addg.type='button'; addg.id='btnAddGroup';
+  addg.setAttribute('aria-label','הוסף תפקיד');
+  addg.addEventListener('click', () => apply(() => { state.groups.push(newGroup('', 1)); }));
+  gh.appendChild(addg);
   gcard.appendChild(gh);
-  if(!state.groups.length){
-    gcard.appendChild(el('p','hint','עוד לא הגדרתם שיוכים. אפשר להוסיף "צוות רכש" עם שלושה אנשים, או "מנהלת HR" עם אחד — איך שנכון אצלכם.')).style.padding = '14px 15px 0';
-  }
   state.groups.forEach(g => {
     const row = el('div','setrow');
     const name = document.createElement('input');
@@ -1798,13 +1827,6 @@ function renderSettings(res){
     row.appendChild(del);
     gcard.appendChild(row);
   });
-  const gfoot = el('div','padbox');
-  const addg = el('button','btn block','+ הוסף תפקיד');
-  addg.type = 'button'; addg.id = 'btnAddGroup';
-  addg.addEventListener('click', () => apply(() => { state.groups.push(newGroup('', 1)); }));
-  gfoot.appendChild(addg);
-  gfoot.appendChild(el('p','hint','מספר האנשים מכפיל את כל המשימות המשויכות, בהנחה שכולם עושים אותן באותו זמן.'));
-  gcard.appendChild(gfoot);
   host.appendChild(gcard);
 
   host.appendChild(libCard(render));
@@ -2262,7 +2284,10 @@ function renderSheet(d){
   const q1 = el('div','q');
   const l1 = el('label','qlabel','למי משויכת המשימה?');
   l1.setAttribute('for','fAssign');
-  q1.appendChild(l1);
+  const label1=el('div','label-info');
+  label1.appendChild(l1);
+  label1.appendChild(infoButton('שיוך המשימה', 'בחרו תפקיד, או הקלידו תפקיד חדש. במסך ״הגדרות״ אפשר להגדיר כמה אנשים מבצעים את המשימה. אם לא משייכים, המשימה נספרת פעם אחת.'));
+  q1.appendChild(label1);
   q1.appendChild(combo({
     id:'fAssign', key:'assign', label:'למי משויכת המשימה',
     placeholder:'בחרו תפקיד או הקלידו חדש',
@@ -2279,16 +2304,17 @@ function renderSheet(d){
     redraw:() => renderSheet(d)
   }));
   const gnow = groupByName(d.gname);
-  q1.appendChild(el('p','hint', gnow && gnow.people > 1
-    ? 'המשימה מוכפלת ב-' + gnow.people + ' אנשים. את הרשימה והכמויות משנים במסך "הגדרות".'
-    : 'את רשימת התפקידים ואת מספר האנשים משנים במסך "הגדרות".'));
+  /* Assignment explanation is available from its i icon. */
   body.appendChild(q1);
 
   /* 2 — what the task is. The name also chooses the icon. */
   const q2 = el('div','q');
   const l2 = el('label','qlabel','מה המשימה?');
   l2.setAttribute('for','fName');
-  q2.appendChild(l2);
+  const label2=el('div','label-info');
+  label2.appendChild(l2);
+  label2.appendChild(infoButton('בחירת משימה','אפשר לבחור משימה מהרשימה המוצעת או להקליד שם חדש. את הספרייה מנהלים במסך ״הגדרות״.'));
+  q2.appendChild(label2);
   q2.appendChild(combo({
     id:'fName', key:'name', label:'מה המשימה',
     placeholder:'בחרו משימה או הקלידו חדשה',
@@ -2301,7 +2327,7 @@ function renderSheet(d){
     onAdd:nm => { addToLib(nm); d.name = nm; d.icon = iconFor(nm); renderSheet(d); toast('נוסף לרשימת המשימות'); },
     redraw:() => renderSheet(d)
   }));
-  q2.appendChild(el('p','hint','את רשימת המשימות המוצעות משנים במסך "הגדרות".'));
+  /* Task library guidance is in the contextual i icon. */
   body.appendChild(q2);
 
   /* 3 — how long it takes. The frequency is a dropdown INSIDE the question, and the
@@ -2324,7 +2350,10 @@ function renderSheet(d){
   });
   l3.appendChild(sel);
   l3.appendChild(document.createTextNode('?'));
-  q3.appendChild(l3);
+  const label3=el('div','label-info');
+  label3.appendChild(l3);
+  label3.appendChild(infoButton('זמן ותדירות','בחרו כמה זמן פעולה אחת אורכת וכמה פעמים היא מתבצעת. באפשרות ״אחר״ אפשר להקליד משך בדקות או בשעות.'));
+  q3.appendChild(label3);
   const c3 = el('div','chips grid');
   TIME_KEYS.forEach(m => {
     const b = el('button','chip', fmtMinutes(m));
@@ -2368,17 +2397,20 @@ function renderSheet(d){
     });
     row.appendChild(units);
     q3.appendChild(row);
-    q3.appendChild(el('p','hint','כותבים מספר ובוחרים אם הוא בדקות או בשעות.'));
+    /* Unit instructions are inside the contextual information icon. */
   }
   const weekly = (d.minutes/60) * freqFactor(d.freq) / WEEKS_MONTH;
   if(weekly > 42){
-    q3.appendChild(el('p','hint warn','זה יותר מ-42 שעות בשבוע לאדם אחד. אם זה נעשה בכמה ידיים, כדאי לשייך את המשימה לשיוך עם כמה אנשים.'));
+    q3.appendChild(infoButton('בדיקת תדירות חריגה','ההיקף שהזנתם גבוה מ-42 שעות בשבוע לאדם אחד. בדקו אם הפעולה נעשית בידי מספר אנשים, ואם כן, עדכנו את כמות האנשים בהגדרות.'));
   }
   body.appendChild(q3);
 
   /* 4 — how much of it can run by itself. An estimate, and it says so. */
   const q4 = el('div','q');
-  q4.appendChild(el('div','qlabel','כמה מזה אפשר להפוך לאוטומטי? (הערכה)'));
+  const label4=el('div','label-info');
+  label4.appendChild(el('div','qlabel','כמה מזה אפשר להפוך לאוטומטי? (הערכה)'));
+  label4.appendChild(infoButton('שיעור אוטומציה','זהו שיעור משוער. שנו את האחוז כדי לראות את ההשפעה על השעות החודשיות שבתצוגה למעלה.'));
+  q4.appendChild(label4);
   const c4 = el('div','chips grid grid2');
   AUTOS.slice().reverse().forEach(a => {
     const b = el('button','chip gold', AUTO_LABEL[a] + ' (' + Math.round(a*100) + '%)');
@@ -2389,7 +2421,7 @@ function renderSheet(d){
     c4.appendChild(b);
   });
   q4.appendChild(c4);
-  q4.appendChild(el('p','hint','אפשר לשנות בכל רגע ולראות איך המספר למעלה זז.'));
+  /* Automation estimate guidance is available from i. */
   body.appendChild(q4);
 
   sheet.appendChild(body);
