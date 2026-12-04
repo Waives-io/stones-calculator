@@ -619,6 +619,30 @@ body.intro-mode nav.bar{display:none!important}
  .roles-inline-head h2{font-size:12px}
  .role-add{padding:6px 7px;font-size:10px}
 }
+
+/* Dashboard: one collapsed multiselect with scrollable choices and custom values. */
+.stats-help{display:flex;justify-content:flex-end;margin:0 8px -7px}
+.stats-help .info-trigger{width:24px;height:24px}
+.dream-toggle{display:flex;align-items:center;gap:10px;text-align:start;min-height:58px;padding:12px 18px;border-radius:20px}
+.dream-toggle .k{display:block;flex:none;font-weight:800;font-size:14px;white-space:nowrap}
+.dream-toggle .dream-current{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ font-size:12.5px;font-weight:600;color:var(--green-dark);margin:0;text-align:start}
+.dream-caret{font-size:19px;color:var(--green-dark);flex:none}
+.dream-panel{margin-top:10px;border-radius:20px;padding:12px 12px 14px;
+ border:1px solid white;background:linear-gradient(165deg,#fff,#f3f8f1);
+ box-shadow:var(--lift-sm)}
+.dream-options{max-height:225px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b4d2a9 transparent}
+.dream-option{display:flex;align-items:center;gap:10px;padding:9px 5px;border-bottom:1px solid #e4eee0}
+.dream-option:last-child{border-bottom:0}
+.dream-choice{display:flex;gap:10px;align-items:center;min-width:0;flex:1;cursor:pointer;font-size:13.5px;font-weight:600}
+.dream-choice input{width:18px;height:18px;flex:none;accent-color:var(--green-dark)}
+.dream-remove{flex:none;color:var(--pink-ink);background:#fce8ec;border-radius:11px;padding:4px 9px}
+.dream-add-row{display:flex;gap:9px;align-items:center;margin-top:13px}
+.dream-add-row .field{flex:1;min-width:0}
+.dream-add-row .btn{flex:none;min-width:0;padding:10px 13px}
+@media(max-width:425px){.dream-toggle{gap:7px;padding-inline:12px}.dream-toggle .k{font-size:12.5px}.dream-toggle .dream-current{font-size:11.5px}}
+@media(max-width:350px){.dream-toggle{flex-wrap:wrap}.dream-toggle .dream-current{flex-basis:100%;order:3}}
+
 </style>
 </head>
 <body>
@@ -1856,17 +1880,83 @@ function renderDash(res){
   ban.appendChild(left);
   card.appendChild(ban);
 
-  const dreamText = res.dream.chips.join(' · ');
-  /* The bar is the way in: pressing it takes you to the question it is asking. */
-  const db = el('button','dreambar');
-  db.type = 'button'; db.id = 'btnDream';
+  const statsHelp=el('div','stats-help');
+  statsHelp.appendChild(infoButton('איך מחושבות השעות?', [
+    'לכל משימה מחשבים את הזמן שלה, כפול התדירות בחודש, כפול מספר העובדים הרלוונטיים וכפול שיעור האוטומציה שהוגדר.',
+    'משרה מלאה = ' + FTE_MONTH + ' שעות בחודש (' + DAYS_MONTH + ' ימי עבודה, ' + DAY_HOURS + ' שעות ביום). משימה שבועית מוכפלת ב-' + WEEKS_MONTH + '.',
+    'הנתונים מבוססים על ההערכות שתזינו, ואתם יכולים לשנות אותן בכל שלב.'
+  ]));
+  card.appendChild(statsHelp);
+  const selectedText = () => state.dream.chips.join(' · ') || 'בחרו אפשרויות לצמיחה';
+  const db=el('button','dreambar dream-toggle');
+  db.id='btnDream'; db.type='button';
+  db.setAttribute('aria-expanded',ui.dreamOpen?'true':'false');
+  db.setAttribute('aria-controls','dreamOptions');
   db.appendChild(el('span','k','מה אפשרי בזמן שהתפנה?'));
-  db.appendChild(el('b', null, dreamText || '(לחצו פה)'));
-  db.addEventListener('click', () => {
-    const target = $('dreamBlock');
-    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
-  });
+  db.appendChild(el('b','dream-current',selectedText()));
+  db.appendChild(el('span','dream-caret',ui.dreamOpen?'⌃':'⌄'));
+  db.addEventListener('click',()=>{ui.dreamOpen=!ui.dreamOpen;render();});
   card.appendChild(db);
+  if(ui.dreamOpen){
+    const panel=el('div','dream-panel'); panel.id='dreamOptions';
+    panel.setAttribute('role','group'); panel.setAttribute('aria-label','יעדים לזמן שהתפנה');
+    const options=el('div','dream-options');
+    const toggle=(c,checked)=>{
+      const i=state.dream.chips.indexOf(c);
+      if(checked && i===-1) state.dream.chips.push(c);
+      if(!checked && i!==-1) state.dream.chips.splice(i,1);
+      save();
+      const visible=$('btnDream');
+      if(visible) visible.querySelector('.dream-current').textContent=selectedText();
+    };
+    const addOption=(c,custom)=>{
+      const item=el('div','dream-option');
+      const label=el('label','dream-choice');
+      const check=document.createElement('input');
+      check.type='checkbox'; check.checked=state.dream.chips.indexOf(c)!==-1;
+      check.setAttribute('aria-label',c);
+      check.addEventListener('change',()=>toggle(c,check.checked));
+      label.appendChild(check); label.appendChild(el('span',null,c));
+      item.appendChild(label);
+      if(custom){
+        const remove=el('button','dream-remove','✕');
+        remove.type='button';remove.setAttribute('aria-label','הסרת ' + c);
+        remove.addEventListener('click',()=>{
+          const i=state.dream.custom.indexOf(c);
+          if(i!==-1)state.dream.custom.splice(i,1);
+          const j=state.dream.chips.indexOf(c);
+          if(j!==-1)state.dream.chips.splice(j,1);
+          save(); render();
+        });
+        item.appendChild(remove);
+      }
+      options.appendChild(item);
+    };
+    DREAM_CHIPS.forEach(c=>addOption(c,false));
+    state.dream.custom.forEach(c=>addOption(c,true));
+    panel.appendChild(options);
+    const addRow=el('div','dream-add-row');
+    const free=document.createElement('input');
+    free.type='text';free.className='field';free.id='fDream';
+    free.maxLength=LIMITS.dreamName;free.placeholder='הוסיפו אפשרות משלכם';
+    free.setAttribute('aria-label','הוספת אפשרות משלכם');
+    const add=el('button','btn sm','+ הוספה');add.type='button';add.id='btnDreamAdd';
+    const send=()=>{
+      const name=free.value.trim().slice(0,LIMITS.dreamName);
+      if(!name)return;
+      const exists=DREAM_CHIPS.includes(name)||state.dream.custom.includes(name);
+      if(!exists && state.dream.custom.length>=LIMITS.dream){toast('אפשר עד ' + LIMITS.dream + ' אפשרויות משלכם');return;}
+      if(!exists)state.dream.custom.push(name);
+      if(!state.dream.chips.includes(name))state.dream.chips.push(name);
+      save();render();
+      const input=$('fDream');if(input)input.focus();
+    };
+    add.addEventListener('click',send);
+    free.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
+    addRow.appendChild(free);addRow.appendChild(add);
+    panel.appendChild(addRow);
+    card.appendChild(panel);
+  }
 
   /* One question — where the time sits — answered twice: once by task, once by
      role. Each answer keeps its own colour, so neither list is read as a ranking
@@ -1893,78 +1983,6 @@ function renderDash(res){
     }
     card.appendChild(wb);
   }
-
-  const qb = el('div','block');
-  qb.id = 'dreamBlock';
-  qb.appendChild(el('h3', null, 'מה הייתם עושים עם הזמן הזה?'));
-  const chips = el('div','chips grid grid2');
-  const toggle = c => apply(() => {
-    const i = state.dream.chips.indexOf(c);
-    if(i === -1) state.dream.chips.push(c); else state.dream.chips.splice(i,1);
-  });
-  const chipFace = c => {
-    const on = state.dream.chips.indexOf(c) !== -1;
-    const b = el('button','chip sm gold');
-    b.type = 'button';
-    b.appendChild(el('bdi', null, c));
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if(on) b.appendChild(el('span','spark','✨'));
-    b.addEventListener('click', () => toggle(c));
-    return b;
-  };
-  DREAM_CHIPS.forEach(c => chips.appendChild(chipFace(c)));
-  /* Her own options sit among the six, not under them — the only difference is that
-     hers can be taken off again. */
-  state.dream.custom.forEach(c => {
-    const pair = el('span','readychip');
-    pair.appendChild(chipFace(c));
-    const x = el('button','chipx','✕');
-    x.type = 'button';
-    x.setAttribute('aria-label','הסרת ' + c);
-    x.addEventListener('click', () => apply(() => {
-      const i = state.dream.custom.indexOf(c);
-      if(i !== -1) state.dream.custom.splice(i,1);
-      const j = state.dream.chips.indexOf(c);
-      if(j !== -1) state.dream.chips.splice(j,1);
-    }));
-    pair.appendChild(x);
-    chips.appendChild(pair);
-  });
-  qb.appendChild(chips);
-
-  /* Before this, what she typed here went nowhere visible: it was saved, silently,
-     and no option appeared. Now it becomes an option like the others — by the
-     button, or by Enter. */
-  const row = el('div','unitrow');
-  const free = document.createElement('input');
-  free.type = 'text'; free.className = 'field'; free.id = 'fDream';
-  free.placeholder = 'הוסיפו אפשרות משלכם';
-  free.maxLength = LIMITS.dreamName;
-  free.setAttribute('aria-label','הוספת אפשרות משלכם');
-  const go = el('button','btn sm','הוספה');
-  go.type = 'button'; go.id = 'btnDreamAdd';
-  go.style.flex = '0 0 auto';
-  const send = () => {
-    const t = free.value.trim().slice(0, LIMITS.dreamName);
-    if(!t) return;
-    const known = DREAM_CHIPS.indexOf(t) !== -1 || state.dream.custom.indexOf(t) !== -1;
-    if(known){
-      if(state.dream.chips.indexOf(t) === -1) toggle(t);
-      else { free.value = ''; toast('האפשרות כבר ברשימה'); return; }
-    }else if(state.dream.custom.length >= LIMITS.dream){
-      toast('אפשר עד ' + LIMITS.dream + ' אפשרויות משלכם'); return;
-    }else{
-      apply(() => { state.dream.custom.push(t); state.dream.chips.push(t); });
-    }
-    const again = $('fDream');
-    if(again){ again.value = ''; again.focus(); }
-  };
-  go.addEventListener('click', send);
-  free.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); send(); } });
-  row.appendChild(free);
-  row.appendChild(go);
-  qb.appendChild(row);
-  card.appendChild(qb);
 
   host.appendChild(card);
 }
