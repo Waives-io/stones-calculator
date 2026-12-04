@@ -2,6 +2,10 @@
   "name": "waives-stones-qa",
   "private": true,
   "version": "1.0.0",
+  "scripts": {
+    "test": "node regression.js",
+    "test:legacy": "node qa.js"
+  },
   "dependencies": {
     "playwright": "^1.65.1"
   }

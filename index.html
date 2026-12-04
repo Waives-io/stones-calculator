@@ -218,6 +218,14 @@ input,select{font:inherit;color:inherit}
 }
 .totalrow .tlabel{flex:1;font-weight:800;font-size:16px;color:#fff}
 .totalrow .tvalue{font-weight:800;font-size:21px;color:#fff;flex:none}
+.list-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.list-action{min-width:0;padding:11px 12px;border-radius:16px;font-size:13.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:var(--lift-sm)}
+.list-action.pink{background:linear-gradient(180deg,var(--pink-a),var(--pink-b));color:#fff;
+  box-shadow:var(--key-pink)}
+.list-action.cloud{background:var(--face);color:var(--ink);box-shadow:var(--lift-sm)}
+.list-action.cloud.bad{color:var(--pink-ink);background:linear-gradient(180deg,#FDE3EB,#FBD5E0)}
+.list-action:active{transform:translateY(1px);box-shadow:var(--press)}
 
 /* ---------- empty state ---------- */
 .empty{padding:34px 24px;text-align:center;background:var(--face);
@@ -301,6 +309,11 @@ nav.bar button[aria-current="page"]{color:var(--gold-ink);font-weight:700;
   letter-spacing:-1px;margin-top:2px}
 .sheethead .u{font-size:12.5px;color:var(--screen-soft);font-weight:700}
 .sheethead .u2{font-size:11.5px;color:var(--screen-soft);font-weight:600;opacity:.8;margin-top:3px}
+.sheet-result{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:3px}
+.sheet-result .n{margin:0;font-size:40px}
+.sheet-result .u{font-size:14px}
+.sheet-formula{direction:rtl;unicode-bidi:plaintext;font-size:11.5px;color:var(--screen-soft);
+  font-weight:700;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
 .sheethead .icobtn{background:linear-gradient(180deg,#fff,#F2F7F0);color:var(--screen-soft);
   width:42px;height:42px;
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,1), 0 5px 12px rgba(70,115,65,.18)}
@@ -338,6 +351,11 @@ nav.bar button[aria-current="page"]{color:var(--gold-ink);font-weight:700;
 .combo-op.add{color:var(--pink-ink);font-weight:800}
 .combo-op.add:hover{background:var(--pink-soft);color:var(--pink-ink)}
 .combolist .hint{margin:6px 10px 8px}
+.combo.has-selected-sub .field{padding-inline-end:168px}
+.combo-selected-sub{position:absolute;inset-inline-end:48px;top:50%;transform:translateY(-50%);
+  max-width:116px;padding:4px 8px;border-radius:999px;background:var(--green-soft);
+  color:var(--green-dark);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;pointer-events:none}
 .chips{display:flex;flex-wrap:wrap;gap:11px}
 .chips.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
 .chips.grid2{grid-template-columns:repeat(2,1fr)}
@@ -397,6 +415,9 @@ nav.bar button[aria-current="page"]{color:var(--gold-ink);font-weight:700;
 .codelbl{display:block;font-size:12.5px;font-weight:600;color:var(--ink-faint)}
 .codeval{display:block;margin-top:5px;font-size:25px;font-weight:800;color:var(--ink);
   letter-spacing:2.5px}
+.cloud-code-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 18px 4px}
+.cloud-code-actions .btn{min-width:0;padding:12px 10px;font-size:13.5px}
+.cloud-code-status{margin:8px 20px 2px;text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.55}
 .cloudbar{display:block;width:100%;margin-top:16px;padding:13px 17px;border-radius:var(--r-key);
   font-size:13px;font-weight:700;color:var(--screen-soft);text-align:center;
   background:linear-gradient(180deg,#E3F1DB,#D2E7C7);
@@ -547,8 +568,9 @@ select.freqsel{
 }
 
 /* LEAN UX: native Heebo font, compact, accessible first-use explanation */
-body.intro-mode{padding-bottom:0}
+body.intro-mode{padding-bottom:0;min-height:100dvh;overflow:hidden}
 body.intro-mode nav.bar{display:none!important}
+body.intro-mode .wrap{padding-bottom:8px}
 #formula[hidden]{display:none!important}
 .welcome{display:grid;gap:12px;padding:5px 0 14px}
 .welcome-hero{border:2px solid #fff;border-radius:25px;padding:18px 18px 16px;
@@ -592,6 +614,15 @@ body.intro-mode nav.bar{display:none!important}
  .welcome-steps span{font-size:10px;letter-spacing:-.3px}
  .welcome-hero{padding-inline:12px}
  .welcome-questions{padding-inline:12px}
+}
+@media(max-width:430px){
+ .sheethead{padding:15px 16px}
+ .sheet-result{gap:6px}
+ .sheet-result .n{font-size:34px}
+ .sheet-result .u{font-size:12px}
+ .sheet-formula{font-size:10.5px}
+ .combo.has-selected-sub .field{padding-inline-end:158px}
+ .combo-selected-sub{max-width:106px;font-size:10.5px;padding-inline:6px}
 }
 
 /* LEAN settings: names and controls belong on the same line, no prose below fields. */
@@ -1391,7 +1422,10 @@ function loadLibPool(){
     if(raw) previous=sanitizeLib(JSON.parse(raw)) || [];
   }catch(e){}
   const all=[];
-  lib.concat(defaultLib(), previous).forEach(item=>{
+  /* The saved pool owns the visible order. This keeps a newly added custom
+     suggestion at the top after reload; legacy installs still fall back to the
+     selected list and then receive any missing defaults without losing data. */
+  previous.concat(lib, defaultLib()).forEach(item=>{
     if(all.length<LIMITS.lib && !all.some(x=>x.name===item.name))all.push(item);
   });
   return all;
@@ -1534,7 +1568,7 @@ function render(){
   $('navList').setAttribute('aria-current', ui.screen === 'list' ? 'page' : 'false');
   $('navDash').setAttribute('aria-current', ui.screen === 'dash' ? 'page' : 'false');
   $('navSet').setAttribute('aria-current', ui.screen === 'set' ? 'page' : 'false');
-  const welcome = ui.screen === 'list' && !res.rows.length && !ui.introDismissed;
+  const welcome = ui.screen === 'list' && !res.rows.length;
   document.body.classList.toggle('intro-mode',welcome);
   $('appTitle').textContent = 'מחשבון שעות' + (state.biz.trim() ? ' · ' + state.biz.trim() : '');
   if(ui.screen === 'list') renderList(res);
@@ -1623,12 +1657,7 @@ function renderList(res){
   const card = el('div','card');
 
   if(!res.rows.length){
-    if(!ui.introDismissed){ renderWelcome(); return; }
-    const empty=el('div','empty lean-empty');
-    empty.appendChild(el('h3',null,'המשימות שלכם'));
-    empty.appendChild(el('p',null,'הרשימה ריקה כרגע. לחצו על ״חדש״ כדי להוסיף משימה שחוזרת על עצמה.'));
-    card.appendChild(empty);
-    host.appendChild(card);
+    renderWelcome();
     return;
   }
 
@@ -1666,9 +1695,7 @@ function renderList(res){
   card.appendChild(tot);
 
   host.appendChild(card);
-  host.appendChild(tipsButton());
-  const bar = cloudBar();
-  if(bar) host.appendChild(bar);
+  host.appendChild(listActions());
 }
 /* Her own list of task names. One press writes the name into the task being
    added; the ✕ takes it out for good; the field under it adds another. The same
@@ -1789,20 +1816,28 @@ function addToLib(name){
   if(!item){
     if(libPool.length>=LIMITS.lib){toast('אפשר עד '+LIMITS.lib+' הצעות');return false;}
     item={name:nm,icon:iconFor(nm)};
-    libPool.push(item);
+    libPool.unshift(item);
   }
   if(lib.length>=LIMITS.lib){toast('אפשר לבחור עד '+LIMITS.lib+' משימות');return false;}
-  lib.push(item);
+  lib.unshift(item);
   saveLib();
   return true;
 }
 function tipsButton(){
-  const b = el('button','disclink',
-    'לחצו לקבלת עזרה אילו עוד משימות ניתן להוריד מהיומיום שלכם');
+  const b = el('button','list-action pink','רעיונות למשימות');
   b.type = 'button';
   b.id = 'btnTips';
   b.addEventListener('click', openTips);
   return b;
+}
+function listActions(){
+  const row=el('div','list-actions');
+  row.appendChild(tipsButton());
+  const code=el('button','list-action cloud'+(cloud.fail?' bad':''),'קוד לענן');
+  code.type='button'; code.id='btnCloudCode';
+  code.addEventListener('click',openCloudCode);
+  row.appendChild(code);
+  return row;
 }
 
 /* ---- the share of a position: one ring, the number inside it, nothing else ---- */
@@ -2260,6 +2295,7 @@ function comboList(o, value){
 
 function combo(o){
   const wrap = el('div','combo');
+  if(o.selectedSub) wrap.classList.add('has-selected-sub');
   const inp = document.createElement('input');
   inp.type = 'text'; inp.className = 'field'; inp.id = o.id;
   inp.setAttribute('data-k', o.id);
@@ -2302,6 +2338,7 @@ function combo(o){
   });
   wrap.appendChild(inp);
   wrap.appendChild(tog);
+  if(o.selectedSub) wrap.appendChild(el('span','combo-selected-sub',o.selectedSub));
   if(ui.open === o.key) wrap.appendChild(comboList(o, o.value));
   return wrap;
 }
@@ -2347,18 +2384,22 @@ function renderSheet(d){
   const nameLine = el('div','tname');
   nameLine.appendChild(el('bdi', null, d.name.trim() || 'משימה חדשה שחוזרת על עצמה'));
   ht.appendChild(nameLine);
-  const hv = el('div','n');
   const hrs = draftHours(d);
-  hv.appendChild(el('bdi', null, hrs > 0 && hrs < 10 ? nf(Math.round(hrs*10)/10) : nf(Math.round(hrs))));
-  ht.appendChild(hv);
-  ht.appendChild(el('div','u','שעות שמתפנות בחודש'));
-  /* The number above is what the automation returns, not what the task costs.
-     Saying both out loud is the difference between a calculator and a riddle. */
-  const gross = (d.minutes/60) * freqFactor(d.freq) * peopleByName(d.gname);
-  if(gross > 0){
-    ht.appendChild(el('div','u2', 'מתוך ' + nf(Math.round(gross)) + ' שעות שהמשימה לוקחת · ' +
-      Math.round(d.auto * 100) + '% אוטומטי'));
-  }
+  const shownHours = hrs > 0 && hrs < 10 ? Math.round(hrs*10)/10 : Math.round(hrs);
+  const resultLine=el('div','sheet-result');
+  const hv = el('div','n');
+  hv.appendChild(el('bdi', null, nf(shownHours)));
+  resultLine.appendChild(hv);
+  resultLine.appendChild(el('div','u','שעות שמתפנות בחודש'));
+  ht.appendChild(resultLine);
+  /* Every multiplier is visible directly under the answer: duration converted
+     to hours, monthly frequency, people, automation share, and the same result. */
+  const people=peopleByName(d.gname);
+  const factor=freqFactor(d.freq);
+  const factorShown=d.freq==='quarter'?'⅓':nf(factor);
+  const formula=nf(d.minutes)+' דק׳ ÷ 60 × '+factorShown+' פעמים בחודש × '+people+
+    ' עובדים/אנשים × '+Math.round(d.auto*100)+'% = '+nf(shownHours)+' שעות';
+  ht.appendChild(el('div','sheet-formula',formula));
   head.appendChild(ht);
   const x = el('button','icobtn','✕');
   x.type = 'button'; x.id = 'sheetClose';
@@ -2381,13 +2422,15 @@ function renderSheet(d){
   label1.appendChild(l1);
   label1.appendChild(infoButton('שיוך המשימה', 'בחרו תפקיד, או הקלידו תפקיד חדש. במסך ״הגדרות״ אפשר להגדיר כמה אנשים מבצעים את המשימה. אם לא משייכים, המשימה נספרת פעם אחת.'));
   q1.appendChild(label1);
+  const gnow = groupByName(d.gname);
   q1.appendChild(combo({
     id:'fAssign', key:'assign', label:'למי משויכת המשימה',
     placeholder:'בחרו תפקיד או הקלידו חדש',
     value:d.gname,
+    selectedSub:gnow ? gnow.people + ' עובדים/אנשים' : null,
     items:state.groups.map(g => ({
       name:g.name.trim() || 'תפקיד ללא שם',
-      sub:g.people > 1 ? g.people + ' אנשים' : null
+      sub:g.people + ' עובדים/אנשים'
     })),
     addLabel:'הוספת תפקיד',
     empty:'עוד לא הגדרתם תפקידים.',
@@ -2396,7 +2439,6 @@ function renderSheet(d){
     onAdd:nm => { apply(() => { ensureGroupByName(nm); }); d.gname = nm; renderSheet(d); toast('התפקיד נוסף להגדרות'); },
     redraw:() => renderSheet(d)
   }));
-  const gnow = groupByName(d.gname);
   /* Assignment explanation is available from its i icon. */
   body.appendChild(q1);
 
@@ -2930,6 +2972,52 @@ async function openSend(){
   }
   $('scrim3').hidden = false;
   document.body.style.overflow = 'hidden';
+  copy.focus();
+}
+
+/* A compact, dedicated code view for the list footer. The existing Send sheet
+   remains the full sharing and cloud-management surface in the overflow menu. */
+async function openCloudCode(){
+  const sheet=$('sheet3');
+  sheet.textContent='';
+  const head=el('div','sheethead plain');
+  const h=el('h2',null,'קוד לענן'); h.id='askTitle';
+  head.appendChild(h);
+  const x=el('button','icobtn','✕');
+  x.type='button'; x.setAttribute('aria-label','סגירה'); x.addEventListener('click',closeAsk);
+  head.appendChild(x); sheet.appendChild(head);
+  $('scrim3').hidden=false; document.body.style.overflow='hidden';
+
+  if(!cloud.code){
+    const status=el('p','cloud-code-status','יוצר קוד קצר למיפוי…');
+    sheet.appendChild(status); x.focus();
+    try{
+      await cloudCreate();
+      render();
+      return openCloudCode();
+    }catch(e){
+      status.textContent='לא הצלחנו ליצור קוד כרגע. המיפוי נשאר שמור במכשיר.';
+      const retry=el('button','btn pink block','ניסיון נוסף');
+      retry.type='button'; retry.addEventListener('click',openCloudCode);
+      const wrap=el('div','sendcol'); wrap.appendChild(retry); sheet.appendChild(wrap);
+      return;
+    }
+  }
+
+  const box=el('div','codebox');
+  box.appendChild(el('span','codelbl','הקוד שלכם'));
+  box.appendChild(el('bdi','codeval',prettyCode(cloud.code)));
+  sheet.appendChild(box);
+  sheet.appendChild(el('p','cloud-code-status',cloud.fail
+    ? 'השינוי האחרון עדיין לא נשמר בענן. ננסה שוב בשינוי הבא.'
+    : 'אפשר להעתיק את הקוד ולפתוח את אותו מיפוי במכשיר אחר.'));
+  const actions=el('div','cloud-code-actions');
+  const copy=el('button','btn pink','העתקת הקוד');
+  copy.type='button'; copy.id='cloudCodeCopy';
+  copy.addEventListener('click',()=>copyText(prettyCode(cloud.code),'הקוד הועתק','לא הצלחנו להעתיק את הקוד'));
+  const manage=el('button','btn quiet','שיתוף וניהול');
+  manage.type='button'; manage.addEventListener('click',()=>{closeAsk();openSend();});
+  actions.appendChild(copy); actions.appendChild(manage); sheet.appendChild(actions);
   copy.focus();
 }
 
