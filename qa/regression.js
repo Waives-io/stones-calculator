@@ -143,7 +143,8 @@ async function seed(page, withTask){
     const formula=await page.locator('.sheet-formula').innerText();
     assert('monthly result and label share one line',result.includes('84') && result.includes('שעות שמתפנות בחודש'),result);
     assert('formula includes every multiplier and result',
-      ['120 דק׳','÷ 60','× 20','× 3','× 70%','= 84 שעות'].every(x=>formula.includes(x)),formula);
+      ['120 דק׳','× 20','× 3 עובדים/ות','× 70%','= 84 שעות'].every(x=>formula.includes(x)) &&
+      !formula.includes('÷ 60'),formula);
     await page.screenshot({path:path.join(SHOTS,'desktop-new-task-formula.png'),fullPage:true});
     await page.locator('#sheetClose').click();
     await page.locator('#navList').click();
