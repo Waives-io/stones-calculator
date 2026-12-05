@@ -5,8 +5,8 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = path.join(__dirname, 'shots');
-const PORT = 8877;
-const STORE_PORT = 8878;
+const PORT = Number(process.env.WAIVES_QA_PORT || 8877);
+const STORE_PORT = Number(process.env.WAIVES_QA_STORE_PORT || 8878);
 let passed = 0;
 
 function assert(name, condition, detail = ''){
@@ -122,6 +122,13 @@ async function seed(page, withTask){
     await shared.close();
 
     await page.locator('#navSet').click();
+    const settingControls=await page.locator('#fBiz,#btnRoles,#btnLibrary').evaluateAll(nodes=>nodes.map(node=>{
+      const rect=node.getBoundingClientRect(); return {left:rect.left,right:rect.right,width:rect.width,height:rect.height};
+    }));
+    assert('settings controls share one vertical line and size',settingControls.length===3 &&
+      settingControls.every(box=>Math.abs(box.left-settingControls[0].left)<1 &&
+        Math.abs(box.right-settingControls[0].right)<1 && Math.abs(box.height-settingControls[0].height)<1),
+      JSON.stringify(settingControls));
     await page.locator('#btnLibrary').click();
     await page.locator('#fLibAdd').fill('משימה חדשה ראשונה');
     await page.locator('#btnLibAdd').click();
@@ -134,6 +141,13 @@ async function seed(page, withTask){
     assert('custom suggestion remains first after reload',first==='משימה חדשה ראשונה',first);
 
     await page.locator('#btnNew').click();
+    await page.locator('#fFreq').selectOption('quarter');
+    const frequencyLayout=await page.locator('#fFreq').evaluate(node=>{
+      const css=getComputedStyle(node); return {width:node.getBoundingClientRect().width,paddingLeft:parseFloat(css.paddingLeft)};
+    });
+    assert('quarter frequency reserves space for its caret',frequencyLayout.width>=142 && frequencyLayout.paddingLeft>=38,
+      JSON.stringify(frequencyLayout));
+    await page.locator('#fFreq').selectOption('day');
     await page.locator('#fAssign').fill('מנהלי רכש');
     await page.locator('.combo-op').filter({hasText:'מנהלי רכש'}).first().click();
     assert('selected role shows three-person resource count',

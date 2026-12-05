@@ -466,11 +466,11 @@ nav.bar button[aria-current="page"]{color:#fff;font-weight:700;
 .unitrow .chips{flex:0 0 164px}
 select.freqsel{
   background-color:var(--green-b);color:#fff;border:0;border-radius:var(--r-pill);
-  padding:10px 34px 10px 15px;font-weight:700;font-size:15px;
+  min-width:142px;padding:10px 15px 10px 38px;font-weight:700;font-size:15px;
   appearance:none;-webkit-appearance:none;
   box-shadow:var(--key-green);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"), linear-gradient(180deg, var(--green-a), var(--green-b));
-  background-repeat:no-repeat,no-repeat;background-position:left 11px center,0 0;
+  background-repeat:no-repeat,no-repeat;background-position:left 13px center,0 0;
   background-size:14px,100% 100%;
 }
 .hint{font-size:13px;color:var(--ink-faint);margin:12px 0 0;line-height:1.6}
@@ -661,10 +661,11 @@ body.intro-mode .wrap{padding-bottom:8px}
 }
 
 /* LEAN settings: names and controls belong on the same line, no prose below fields. */
-.bizline{display:flex;align-items:center;gap:10px;padding:10px 5px}
+.bizline{display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:10px;padding:10px 5px}
 .bizlabel{font-size:14.5px;font-weight:800;white-space:nowrap;flex:none;
-  display:flex;align-items:center;gap:9px}
-.bizline .field{flex:1;min-width:0}
+  display:flex;align-items:center;gap:9px;grid-column:1/-1}
+.bizline .field{grid-column:1;grid-row:2;min-width:0;min-height:64px}
+.bizline .info-trigger{grid-column:2;grid-row:2}
 .roles-inline-head{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
 .roles-inline-head h2{font-size:15px;white-space:nowrap}
 .role-add{margin-inline-start:auto;flex:none;min-width:0;white-space:nowrap;padding:8px 12px;font-size:12px}
@@ -673,17 +674,18 @@ body.intro-mode .wrap{padding-bottom:8px}
 .label-info .info-trigger{width:24px;height:24px}
 .label-info .freqsel{font-size:14px}
 @media(max-width:420px){
- .bizline{gap:7px;padding-inline:2px}
+ .bizline{gap:7px;padding-inline:5px}
  .bizlabel{font-size:12.7px}
- .bizline .field{font-size:13px;padding:11px 9px}
+ .bizline .field{font-size:13px;padding:11px 14px}
  .roles-inline-head{gap:5px}
  .roles-inline-head h2{font-size:13.4px}
  .role-add{font-size:11px;padding:7px 9px}
  .roles-inline-head .info-trigger{min-width:23px;height:23px}
 }
 
-.roles-card .cardhead{align-items:center;flex-wrap:nowrap;padding-inline:0}
-.roles-toggle{margin-top:0;flex:1}
+.roles-card .cardhead,.library-head{display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:10px;padding-inline:5px}
+.roles-card .roles-toggle,.library-head .library-toggle{width:100%;min-width:0;min-height:64px;margin-top:0}
+.roles-card .info-trigger,.library-head .info-trigger{grid-column:2}
 .roles-panel{margin-top:10px;padding:12px 5px 4px}
 .roles-panel-head{display:flex;justify-content:flex-end;margin:10px 0 2px}
 .roles-panel .setrow:first-of-type{padding-top:2px}
@@ -719,8 +721,8 @@ body.intro-mode .wrap{padding-bottom:8px}
 
 
 /* The optional suggestion library stays closed until the user requests it. */
-.library-card{margin-top:8px}
-.library-head{align-items:center;justify-content:flex-start;gap:8px}
+.library-card{margin-top:24px}
+.library-head{align-items:center}
 .library-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;
  min-width:0;background:var(--face);border-radius:var(--r-pill);
  padding:12px 15px;font-weight:800;text-align:start;font-size:14px;box-shadow:var(--lift-sm)}
@@ -730,7 +732,7 @@ body.intro-mode .wrap{padding-bottom:8px}
 
 /* The task library mirrors the dashboard multiselect without adding its choices
    to the actual calculation. It uses the same raised surfaces and native Heebo. */
-.library-head{display:flex;align-items:center;gap:9px}
+.library-head{align-items:center;gap:10px}
 .library-head .library-toggle{margin-top:0;flex:1;min-width:0}
 .library-head .info-trigger{flex:none}
 .library-toggle{border-radius:20px}
