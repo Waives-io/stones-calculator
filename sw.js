@@ -9,7 +9,7 @@
  * The mapping store is never cached. A saved mapping is shared state; a cached
  * answer would quietly show somebody an old version of their own work.
  */
-const CACHE = 'stones-v3-live-ux-20261204';
+const CACHE = 'stones-v3-option3-20261205';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icons/icon-192.png', './icons/icon-512.png',
                './icons/apple-touch-icon.png'];
