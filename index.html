@@ -270,6 +270,11 @@ input,select{font:inherit;color:inherit}
 .btn.pink{background:linear-gradient(180deg, var(--pink-a), var(--pink-b));
   box-shadow:var(--key-pink)}
 .btn.pink:active{background:linear-gradient(180deg, var(--pink-b), #D94A77)}
+.btn.gold{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));
+  color:var(--gold-ink);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),
+  inset 0 -3px 0 rgba(140,100,20,.18),0 7px 15px rgba(201,150,31,.28)}
+.btn.gold:active{background:linear-gradient(180deg,var(--gold-b),#D8A43B);
+  box-shadow:var(--press)}
 .btn.ghost{background:linear-gradient(180deg,#FDE3EB,#FBD5E0);color:var(--pink-ink);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9), 0 6px 14px rgba(222,80,130,.16)}
 .btn.block{display:block;width:100%}
@@ -396,9 +401,10 @@ nav.bar button[aria-current="page"]{color:#fff;font-weight:700;
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(30,66,32,.12),
              0 6px 14px rgba(78,143,61,.3)}
 .chip[aria-pressed="true"] .chipsub{color:rgba(255,255,255,.85)}
-.chip.gold[aria-pressed="true"]{background:linear-gradient(180deg, var(--green-a), var(--green-b));
-  color:#fff;box-shadow:var(--key-green)}
-.chip.gold[aria-pressed="true"] svg{color:#fff}
+.chip.gold[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));
+  color:var(--gold-ink);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),
+  inset 0 -3px 0 rgba(140,100,20,.18),0 8px 16px rgba(201,150,31,.3)}
+.chip.gold[aria-pressed="true"] svg{color:var(--gold-ink)}
 .spark{font-size:12px;line-height:1}
 .chip.sm{padding:10px 15px;font-size:13.5px}
 .chip svg{width:17px;height:17px;flex:none;color:var(--green-dark)}
@@ -679,7 +685,7 @@ body.intro-mode .wrap{padding-bottom:8px}
 .roles-card .cardhead{align-items:center;flex-wrap:nowrap;padding-inline:0}
 .roles-toggle{margin-top:0;flex:1}
 .roles-panel{margin-top:10px;padding:12px 5px 4px}
-.roles-panel-head{display:flex;justify-content:flex-end;margin-bottom:8px}
+.roles-panel-head{display:flex;justify-content:flex-end;margin:10px 0 2px}
 .roles-panel .setrow:first-of-type{padding-top:2px}
 @media(max-width:345px){
  .bizlabel{font-size:11.8px}
@@ -692,6 +698,7 @@ body.intro-mode .wrap{padding-bottom:8px}
 .stats-help .info-trigger{width:24px;height:24px}
 .dream-toggle{display:flex;align-items:center;gap:10px;text-align:start;min-height:58px;padding:12px 18px;border-radius:20px}
 .dream-toggle .k{display:block;flex:none;font-weight:800;font-size:14px;white-space:nowrap}
+.dream-toggle .ui-title{display:flex;align-items:center;gap:11px}
 .dream-toggle .dream-current{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
  font-size:12.5px;font-weight:600;color:var(--green-dark);margin:0;text-align:start}
 .dream-caret{font-size:19px;color:var(--green-dark);flex:none}
@@ -1759,7 +1766,10 @@ function libCard(redraw){
   toggle.id='btnLibrary';
   toggle.setAttribute('aria-expanded',ui.libOpen?'true':'false');
   toggle.setAttribute('aria-controls','libraryOptions');
-  toggle.appendChild(el('span','k','משימות מוצעות'));
+  const libraryTitle=el('span','k ui-title');
+  libraryTitle.appendChild(iconSvg('clip'));
+  libraryTitle.appendChild(el('span',null,'משימות מוצעות'));
+  toggle.appendChild(libraryTitle);
   toggle.appendChild(el('b','dream-current library-current',lib.length+' מתוך '+libPool.length+' מסומנות'));
   toggle.appendChild(el('span','dream-caret',ui.libOpen?'⌃':'⌄'));
   toggle.addEventListener('click',()=>{ui.libOpen=!ui.libOpen;redraw();});
@@ -1827,7 +1837,7 @@ function libBox(redraw){
   inp.placeholder='הוסיפו משימה משלכם';
   inp.maxLength=LIMITS.names;
   inp.setAttribute('aria-label','הוספת משימה לרשימת ההצעות');
-  const add=el('button','btn sm','+ הוספה');
+  const add=el('button','btn sm gold','+ משימה');
   add.type='button'; add.id='btnLibAdd';
   const send=()=>{
     if(addToLib(inp.value)){
@@ -1971,13 +1981,6 @@ function renderSettings(res){
   rolesPanel.id='rolesOptions';
   rolesPanel.setAttribute('role','group');
   rolesPanel.setAttribute('aria-label','ניהול תפקידים ושיוכים');
-  const rolesPanelHead=el('div','roles-panel-head');
-  const addg=el('button','btn sm role-add','+ תפקיד');
-  addg.type='button'; addg.id='btnAddGroup';
-  addg.setAttribute('aria-label','הוסף תפקיד');
-  addg.addEventListener('click', () => apply(() => { state.groups.push(newGroup('', 1)); }));
-  rolesPanelHead.appendChild(addg);
-  rolesPanel.appendChild(rolesPanelHead);
   state.groups.forEach(g => {
     const row = el('div','setrow');
     const name = document.createElement('input');
@@ -2032,6 +2035,13 @@ function renderSettings(res){
     row.appendChild(del);
     rolesPanel.appendChild(row);
   });
+  const rolesPanelHead=el('div','roles-panel-head');
+  const addg=el('button','btn sm gold role-add','+ תפקיד');
+  addg.type='button'; addg.id='btnAddGroup';
+  addg.setAttribute('aria-label','הוסף תפקיד');
+  addg.addEventListener('click', () => apply(() => { state.groups.push(newGroup('', 1)); }));
+  rolesPanelHead.appendChild(addg);
+  rolesPanel.appendChild(rolesPanelHead);
   gcard.appendChild(rolesPanel);
   }
   host.appendChild(gcard);
@@ -2476,8 +2486,9 @@ function renderSheet(d){
   const people=peopleByName(d.gname);
   const factor=freqFactor(d.freq);
   const factorShown=d.freq==='quarter'?'⅓':nf(factor);
-  const formula=nf(d.minutes)+' דק׳ ÷ 60 × '+factorShown+' פעמים בחודש × '+people+
-    ' עובדים/אנשים × '+Math.round(d.auto*100)+'% = '+nf(shownHours)+' שעות';
+  const workerLabel=people===1?'עובד/ת':'עובדים/ות';
+  const formula=nf(d.minutes)+' דק׳ × '+factorShown+' פעמים בחודש × '+people+' '+workerLabel+
+    ' × '+Math.round(d.auto*100)+'% = '+nf(shownHours)+' שעות';
   ht.appendChild(el('div','sheet-formula',formula));
   head.appendChild(ht);
   const x = el('button','icobtn','✕');
