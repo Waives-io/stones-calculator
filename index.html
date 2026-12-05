@@ -152,7 +152,16 @@ input,select{font:inherit;color:inherit}
   color:#fff;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .group-icon svg{width:17px;height:17px}
 .task-group{margin-top:18px}
-.task-group .ghead{margin:0;border-radius:22px}
+.task-group .ghead{margin:0;border-radius:22px;
+  background:linear-gradient(180deg,#E3F1DB,#D2E7C7);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(40,80,40,.08),
+             0 2px 3px rgba(62,88,60,.12),0 9px 17px var(--shadow-soft)}
+.task-group .ghead:hover{box-shadow:inset 0 2px 0 rgba(255,255,255,.95),
+  inset 0 -3px 0 rgba(40,80,40,.08),0 2px 3px rgba(62,88,60,.12),0 13px 22px var(--shadow-soft)}
+.task-group .ghead .gname,.task-group .ghead .gtot{color:var(--screen-ink)}
+.task-group .ghead .gsub{color:var(--screen-soft)}
+.task-group .ghead .group-icon{color:var(--green-dark);background:rgba(255,255,255,.48)}
+.task-group .ghead .caret{color:var(--pink-ink)}
 .task-group.open .ghead{border-radius:22px 22px 10px 10px;margin-bottom:0}
 .gbody{background:#fff;padding:5px 12px 7px;border-radius:0 0 22px 22px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 22px var(--shadow-soft)}
@@ -235,8 +244,9 @@ input,select{font:inherit;color:inherit}
 .list-action{min-width:0;padding:11px 12px;border-radius:16px;font-size:13.5px;font-weight:800;
   display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:var(--lift-sm)}
 .list-action svg{width:18px;height:18px;flex:none}
-.list-action.pink{background:linear-gradient(180deg,var(--pink-a),var(--pink-b));color:#fff;
-  box-shadow:var(--key-pink)}
+.list-action.ideas{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));
+  color:var(--gold-ink);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),
+  inset 0 -3px 0 rgba(140,100,20,.18),0 7px 15px rgba(201,150,31,.28)}
 .list-action.cloud{background:var(--face);color:var(--ink);box-shadow:var(--lift-sm)}
 .list-action.cloud.bad{color:var(--pink-ink);background:linear-gradient(180deg,#FDE3EB,#FBD5E0)}
 .list-action:active{transform:translateY(1px);box-shadow:var(--press)}
@@ -646,7 +656,8 @@ body.intro-mode .wrap{padding-bottom:8px}
 
 /* LEAN settings: names and controls belong on the same line, no prose below fields. */
 .bizline{display:flex;align-items:center;gap:10px;padding:10px 5px}
-.bizlabel{font-size:14.5px;font-weight:800;white-space:nowrap;flex:none}
+.bizlabel{font-size:14.5px;font-weight:800;white-space:nowrap;flex:none;
+  display:flex;align-items:center;gap:9px}
 .bizline .field{flex:1;min-width:0}
 .roles-inline-head{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
 .roles-inline-head h2{font-size:15px;white-space:nowrap}
@@ -664,6 +675,12 @@ body.intro-mode .wrap{padding-bottom:8px}
  .role-add{font-size:11px;padding:7px 9px}
  .roles-inline-head .info-trigger{min-width:23px;height:23px}
 }
+
+.roles-card .cardhead{align-items:center;flex-wrap:nowrap;padding-inline:0}
+.roles-toggle{margin-top:0;flex:1}
+.roles-panel{margin-top:10px;padding:12px 5px 4px}
+.roles-panel-head{display:flex;justify-content:flex-end;margin-bottom:8px}
+.roles-panel .setrow:first-of-type{padding-top:2px}
 @media(max-width:345px){
  .bizlabel{font-size:11.8px}
  .roles-inline-head h2{font-size:12px}
@@ -1474,7 +1491,8 @@ let state = emptyState();
 let lib = [];
 let libPool = []; // Separate choice catalog; lib contains only the checked suggestions.
 let ui = { screen:'list', editId:null, draft:null, menuOpen:false, collapsed:{}, toTop:false,
-           open:null, dashOpen:{}, introDismissed:false, dreamOpen:false, libOpen:false, infoReturnFocus:null };
+           open:null, dashOpen:{}, introDismissed:false, dreamOpen:false, libOpen:false,
+           rolesOpen:false, infoReturnFocus:null };
 let undoSnapshot = null, undoTimer = null, snackTimer = null;
 /* Undoing the opening of somebody else's mapping has to let go of their code as
    well, or the next keystroke here would be written over their work. */
@@ -1852,7 +1870,7 @@ function addToLib(name){
   return true;
 }
 function tipsButton(){
-  const b = el('button','list-action pink');
+  const b = el('button','list-action ideas');
   b.type = 'button';
   b.id = 'btnTips';
   b.appendChild(iconSvg('search'));
@@ -1929,17 +1947,37 @@ function renderSettings(res){
   biz.appendChild(bline);
   host.appendChild(biz);
 
-  const gcard = el('div','card');
+  const gcard = el('div','card roles-card');
   const gh = el('div','cardhead');
   gh.classList.add('roles-inline-head');
-  gh.appendChild(titleWithIcon('למי משויכות המשימות?','people','h2'));
+  const rolesToggle=el('button','dreambar dream-toggle roles-toggle');
+  rolesToggle.type='button'; rolesToggle.id='btnRoles';
+  rolesToggle.setAttribute('aria-expanded',ui.rolesOpen?'true':'false');
+  rolesToggle.setAttribute('aria-controls','rolesOptions');
+  const rolesTitle=el('span','k ui-title');
+  rolesTitle.appendChild(iconSvg('people'));
+  rolesTitle.appendChild(el('span',null,'למי משויכות המשימות?'));
+  rolesToggle.appendChild(rolesTitle);
+  rolesToggle.appendChild(el('b','dream-current',state.groups.length+
+    (state.groups.length===1?' תפקיד':' תפקידים')));
+  rolesToggle.appendChild(el('span','dream-caret',ui.rolesOpen?'⌃':'⌄'));
+  rolesToggle.addEventListener('click',()=>{ui.rolesOpen=!ui.rolesOpen;render();});
+  gh.appendChild(rolesToggle);
   gh.appendChild(infoButton('תפקידים ואנשים','ציינו את שם התפקיד ואת מספר העובדים שמבצעים אותו. מספר האנשים מכפיל את הזמן של המשימות המשויכות, אם כולם מבצעים אותן.'));
+  gcard.appendChild(gh);
+
+  if(ui.rolesOpen){
+  const rolesPanel=el('div','dream-panel roles-panel');
+  rolesPanel.id='rolesOptions';
+  rolesPanel.setAttribute('role','group');
+  rolesPanel.setAttribute('aria-label','ניהול תפקידים ושיוכים');
+  const rolesPanelHead=el('div','roles-panel-head');
   const addg=el('button','btn sm role-add','+ תפקיד');
   addg.type='button'; addg.id='btnAddGroup';
   addg.setAttribute('aria-label','הוסף תפקיד');
   addg.addEventListener('click', () => apply(() => { state.groups.push(newGroup('', 1)); }));
-  gh.appendChild(addg);
-  gcard.appendChild(gh);
+  rolesPanelHead.appendChild(addg);
+  rolesPanel.appendChild(rolesPanelHead);
   state.groups.forEach(g => {
     const row = el('div','setrow');
     const name = document.createElement('input');
@@ -1992,8 +2030,10 @@ function renderSettings(res){
       });
     });
     row.appendChild(del);
-    gcard.appendChild(row);
+    rolesPanel.appendChild(row);
   });
+  gcard.appendChild(rolesPanel);
+  }
   host.appendChild(gcard);
 
   host.appendChild(libCard(render));
