@@ -1624,8 +1624,7 @@ function render(){
   $('navList').setAttribute('aria-current', ui.screen === 'list' ? 'page' : 'false');
   $('navDash').setAttribute('aria-current', ui.screen === 'dash' ? 'page' : 'false');
   $('navSet').setAttribute('aria-current', ui.screen === 'set' ? 'page' : 'false');
-  const welcome = ui.screen === 'list' && !res.rows.length;
-  document.body.classList.toggle('intro-mode',welcome);
+  document.body.classList.toggle('intro-mode',false);
   $('appTitle').textContent = 'מחשבון שעות' + (state.biz.trim() ? ' · ' + state.biz.trim() : '');
   if(ui.screen === 'list') renderList(res);
   if(ui.screen === 'set')  renderSettings(res);
@@ -1716,7 +1715,6 @@ function renderList(res){
   const card = el('div','card');
 
   if(!res.rows.length){
-    renderWelcome();
     return;
   }
 
