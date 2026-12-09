@@ -66,7 +66,11 @@ body{
   /* One background for the whole tool. The gradient washed the top of every
       screen out to near-white, and the only screen that looked right was the
       sheet, which sits on this flat tone. So they all do now. */
-  background:var(--bg);
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(40,90,55,.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(40,90,55,.075) 1px, transparent 1px);
+  background-size:28px 28px;
   color:var(--ink);
   -webkit-font-smoothing:antialiased;
   padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom));
@@ -313,7 +317,7 @@ nav.bar button[aria-current="page"]{color:#fff;font-weight:700;
 /* ---------- sheets ---------- */
 .scrim{position:fixed;inset:0;background:rgba(28,48,30,.40);z-index:40;display:grid;align-items:end}
 .scrim[hidden]{display:none}
-.sheet{background:var(--bg);width:100%;max-width:var(--sheet-max);margin:0 auto;
+.sheet{background-color:var(--bg);background-image:linear-gradient(rgba(40,90,55,.075) 1px, transparent 1px),linear-gradient(90deg, rgba(40,90,55,.075) 1px, transparent 1px);background-size:28px 28px;width:100%;max-width:var(--sheet-max);margin:0 auto;
   border-radius:32px 32px 0 0;max-height:94vh;display:flex;flex-direction:column;
   box-shadow:0 -12px 44px var(--shadow)}
 @media(min-width:700px){ .scrim{align-items:center} .sheet{border-radius:32px;max-height:88vh} }
