@@ -1715,6 +1715,12 @@ function renderList(res){
   const card = el('div','card');
 
   if(!res.rows.length){
+    const head = el('div','cardhead');
+    head.appendChild(el('h2', null, 'רשימת המשימות שחוזרות על עצמן במשרד/בעסק'));
+    head.appendChild(el('span','sub','0 מתוך 0 בחישוב'));
+    card.appendChild(head);
+    host.appendChild(card);
+    host.appendChild(listActions());
     return;
   }
 
